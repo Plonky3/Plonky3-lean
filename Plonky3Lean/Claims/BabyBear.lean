@@ -4,6 +4,7 @@ public import CompPoly.Fields.BabyBear
 public import Plonky3Lean.Proofs.Field.BabyBear
 public import Plonky3Lean.Proofs.Field.BabyBear.Arith
 public import Plonky3Lean.Proofs.Field.BabyBear.Constants
+public import Plonky3Lean.Proofs.Field.BabyBear.DotSum
 public import Plonky3Lean.Proofs.Field.BabyBear.Element
 public import Plonky3Lean.Proofs.Field.BabyBear.Extension
 public import Plonky3Lean.Proofs.Field.BabyBear.Generic
@@ -23,16 +24,22 @@ staged for CompPoly but not yet upstream (the binomial extensions, the
 multiplicative generator).
 
 Not claimed: the scalar arithmetic that does not go through the claimed
-operators and inversion, which is exponentiation, the other
-`PrimeCharacteristicRing` methods BabyBear overrides (`mul_2exp_u64` and
-`div_2exp_u64` with their `MONTY_POWERS_OF_TWO` table, `sum_array`,
-`dot_product`), `Sum::sum`, the integer conversions (`QuotientMap`'s
-`from_int` and its variants) and deserialization; the packed (SIMD)
-arithmetic, except AVX2's, NEON's and AVX-512's (`Claims/BabyBear/Avx2.lean`,
-`Neon.lean` and `Avx512.lean`), and the extension-field arithmetic; the extension fields'
-`EXT_GENERATOR`s; the Poseidon1 and Poseidon2 permutations or the MDS layer;
-and the values of the round constants. Poseidon and the DFTs call `dot_product` and `sum` directly,
-so those calls are not covered.
+operators, inversion, `sum_array` and `dot_product`, which is exponentiation,
+the other `PrimeCharacteristicRing` methods BabyBear overrides (`mul_2exp_u64`
+and `div_2exp_u64` with their `MONTY_POWERS_OF_TWO` table), `Sum::sum`, the
+integer conversions (`QuotientMap`'s `from_int` and its variants) and
+deserialization; the packed (SIMD) arithmetic, except AVX2's, NEON's and
+AVX-512's (`Claims/BabyBear/Avx2.lean`, `Neon.lean` and `Avx512.lean`), and the
+extension-field arithmetic; the extension fields' `EXT_GENERATOR`s; the
+Poseidon1 and Poseidon2 permutations or the MDS layer; and the values of the
+round constants. Poseidon and the DFTs call `dot_product` and `sum_array`
+through generic code that is not extracted, so the claims about the two
+methods say nothing about those callers.
+
+The claims about `sum_array` for `N >= 8` and `dot_product` for `N >= 9` are
+about the bodies that pre-patches `monty-31/050` and `monty-31/060` give those
+arms (an index loop in place of iterator adapters); that the patched arms
+compute what the unpatched ones do is tested, not proved (`TRUST.md`).
 -/
 
 open Aeneas Aeneas.Std CoreModels
@@ -424,6 +431,47 @@ theorem baby_bear.BabyBear.from_monty.toField (a : Element) :
     p3_monty_31.utils.from_monty MontyParams a.value
       ⦃ r => r.val < BabyBear.fieldSize ∧ (r.val : BabyBear.Field) = Spec.BabyBear.toField a ⦄ :=
   Proofs.P3BabyBear.baby_bear.BabyBear.from_monty.toField a
+
+/-- `BabyBear::sum_array::<N>(input)` on `N <= 2^33` canonical elements does not
+panic, returns a canonical element, and that element is the sum of the field
+elements the inputs stand for. `N` is the length of `input`, as the Rust
+asserts.
+
+This covers every arm: the explicit ones for `N <= 7` and the general one for
+`N >= 8`, which adds the stored values in a `u64` and reduces once. The bound
+`2^33` is what keeps that `u64` from overflowing; the Rust states it in a
+comment and does not check it.
+
+Not claimed: anything for `N > 2^33`. The arm for `N >= 8` is the body
+pre-patch `monty-31/050` gives it. -/
+theorem baby_bear.BabyBear.sum_array.toField (N : Std.Usize) (input : Slice Element)
+    (hN : N.val = input.val.length) (hc : ∀ x ∈ input.val, Canonical x) (h33 : N.val ≤ 2 ^ 33) :
+    p3_monty_31.monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.sum_array N
+      FieldParams input
+      ⦃ c => Canonical c ∧ Spec.BabyBear.toField c = (input.val.map Spec.BabyBear.toField).sum ⦄ :=
+  Proofs.P3BabyBear.baby_bear.BabyBear.sum_array.toField N input hN hc h33
+
+/-- `BabyBear::dot_product::<N>(lhs, rhs)` on two arrays of `N <= 2^34`
+canonical elements does not panic, returns a canonical element, and that
+element is the dot product `Σ lhs[i] · rhs[i]` of the field elements the inputs
+stand for.
+
+This covers every arm: `N = 0`, the single product for `N = 1`, the `u64`
+sums of products for `2 <= N <= 8` (with the wrapping correction of the
+four-product sums for `N >= 5`), and the general arm for `N >= 9`, which adds
+runs of four products in a `u64`, the runs in a `u128`, and reduces once. The
+bound `2^34` is the method's own `const` assertion.
+
+Not claimed: anything for `N > 2^34`. The arm for `N >= 9` is the body
+pre-patch `monty-31/060` gives it. -/
+theorem baby_bear.BabyBear.dot_product.toField {N : Std.Usize} (lhs rhs : Array Element N)
+    (hl : ∀ x ∈ lhs.val, Canonical x) (hr : ∀ x ∈ rhs.val, Canonical x) (hN : N.val ≤ 2 ^ 34) :
+    p3_monty_31.monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.dot_product
+      FieldParams lhs rhs
+      ⦃ c => Canonical c ∧ Spec.BabyBear.toField c =
+        (List.zipWith (fun a b => Spec.BabyBear.toField a * Spec.BabyBear.toField b)
+          lhs.val rhs.val).sum ⦄ :=
+  Proofs.P3BabyBear.baby_bear.BabyBear.dot_product.toField lhs rhs hl hr hN
 
 /-! ## `BinomialExtensionData<D>`: the binomial extensions
 

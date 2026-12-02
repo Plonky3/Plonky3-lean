@@ -83,19 +83,11 @@ item   = "p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing}
 source = ""
 
 [[dropped]]  # translated with a body, not in ordered_decls: aeneas does not emit it
-item   = "p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing}::dot_product"
-source = ""
-
-[[dropped]]  # translated with a body, not in ordered_decls: aeneas does not emit it
 item   = "p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing}::from_prime_subfield"
 source = ""
 
 [[dropped]]  # translated with a body, not in ordered_decls: aeneas does not emit it
 item   = "p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing}::mul_2exp_u64"
-source = ""
-
-[[dropped]]  # translated with a body, not in ordered_decls: aeneas does not emit it
-item   = "p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing}::sum_array"
 source = ""
 
 [[dropped]]  # translated with a body, not in ordered_decls: aeneas does not emit it

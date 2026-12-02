@@ -27,7 +27,7 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 
 /-- [p3_monty_31::monty_31::MontyField31]
-    Source: 'monty-31/src/monty_31.rs', lines 37:0-44:1
+    Source: 'monty-31/src/monty_31.rs', lines 40:0-47:1
     Visibility: public -/
 axiom monty_31.MontyField31 (MP : Type _) : Type
 

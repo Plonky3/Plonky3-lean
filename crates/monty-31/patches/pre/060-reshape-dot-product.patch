@@ -1,0 +1,196 @@
+# Patch:        060-reshape-dot-product
+# Phase:        pre
+# Target:       baby-bear/tests/monty_31_pre_patch_060.rs, monty-31/src/hax_reshaped.rs, monty-31/src/hax_roots.rs, monty-31/src/monty_31.rs
+# Hunks:        7
+# Class:        equiv-rewrite
+# Gap:          docs/extractor-issues.md 30 and 4: the last arm of
+#               `dot_product` is a `chunks(4).zip(..).map(..).sum()` chain, and
+#               aeneas stops on the iterator adapters it reaches; and nothing
+#               rooted `dot_product`, so aeneas did not emit it.
+# Cost:         none in the behaviour of a normal build: only the selection
+#               of the arm is behind cfg(hax_backend_lean). A normal build
+#               gains one public function in the hidden module
+#               `p3_monty_31::hax_reshaped` (patch 050). In the extracted
+#               variant the last arm of `dot_product` (N >= 9) calls that
+#               body, which a differential test equates with the original.
+# Upstreamable: no: the original is the clearer code; an extractor model of
+#               `chunks`, `zip`, `map` and `sum` makes the patch unnecessary.
+# Drop when:    the extractor translates the `chunks(4).zip(..).map(..).sum()`
+#               chain over slices of `MontyField31`.
+# Test:         test p3-baby-bear --test monty_31_pre_patch_060
+# Mutation:     the reshaped dot product leaves out a last run shorter than
+#               four, so it disagrees with the original when N is not a
+#               multiple of 4 and the last products are not zero.
+#
+# The original arm splits both arrays into runs of four (the last may be
+# shorter), adds the products of each run in a `u64`, adds the runs in a
+# `u128`, and reduces once with `monty_reduce_u128`. The reshaped body,
+# `hax_reshaped::dot_product_chunked`, does the same with two indexed loops:
+# the same runs, the same widths, the same order, the same reduction.
+# The import of `monty_reduce_u128` in monty_31.rs is gated with the arm,
+# its only user there, so that the extracted variant has no unused import.
+# Only the arm for N >= 9 is redirected. The `const` assertions and the arms
+# for N <= 8 are the shipped code, and are extracted as written.
+#
+# `hax_roots::dot_product` calls the method and nothing else, so that it is a
+# root (as the wrappers of patch 010).
+#
+# The reshaped body is public and its test is in p3-baby-bear for the reason
+# patch 050 gives. The test compares the two bodies at lengths on both sides
+# of 9 and at every remainder modulo 4, on edge values and property-based.
+#
+# Tested:     test-pre-patches.py: 6715 of 6769 upstream tests pass as
+#             shipped, 6715 with the pre-patches; 0 divergences from this patch.
+#
+diff --git a/baby-bear/tests/monty_31_pre_patch_060.rs b/baby-bear/tests/monty_31_pre_patch_060.rs
+new file mode 100644
+index 00000000..34c84d4a
+--- /dev/null
++++ b/baby-bear/tests/monty_31_pre_patch_060.rs
+@@ -0,0 +1,56 @@
++//! PATCHED: added by Plonky3-lean pre-patch monty-31/060 (`reshape-dot-product`).
++//!
++//! In the extracted variant the last arm of `MontyField31::dot_product` calls
++//! `p3_monty_31::hax_reshaped::dot_product_chunked`. Here, in a normal build, `dot_product`
++//! runs its shipped body, and the reshaped one must return the same element on every input.
++
++use p3_baby_bear::BabyBear;
++use p3_field::PrimeCharacteristicRing;
++use p3_monty_31::hax_reshaped::dot_product_chunked;
++use proptest::prelude::*;
++
++const P: u32 = 0x78000001;
++
++fn check<const N: usize>(left: &[u32], right: &[u32]) {
++    let lhs: [BabyBear; N] = core::array::from_fn(|i| BabyBear::new(left[i % left.len()]));
++    let rhs: [BabyBear; N] = core::array::from_fn(|i| BabyBear::new(right[i % right.len()]));
++    assert_eq!(dot_product_chunked(&lhs, &rhs), BabyBear::dot_product::<N>(&lhs, &rhs), "N = {N}");
++}
++
++macro_rules! each_n {
++    ($left:expr, $right:expr) => {{
++        let (left, right): (&[u32], &[u32]) = ($left, $right);
++        // Up to 8, `dot_product` has an arm per length; from 9 up it is the arm the patch
++        // reshapes. The lengths cover every remainder modulo the run length, 4.
++        check::<0>(left, right);
++        check::<1>(left, right);
++        check::<4>(left, right);
++        check::<8>(left, right);
++        check::<9>(left, right);
++        check::<10>(left, right);
++        check::<11>(left, right);
++        check::<12>(left, right);
++        check::<13>(left, right);
++        check::<64>(left, right);
++        check::<67>(left, right);
++        check::<257>(left, right);
++    }};
++}
++
++#[test]
++fn reshaped_dot_product_matches_on_edge_inputs() {
++    each_n!(&[0], &[0]);
++    each_n!(&[1], &[P - 1]);
++    each_n!(&[P - 1], &[P - 1]);
++    each_n!(&[P - 1, 0, 1, P - 2, 2], &[3, P - 1, P - 5]);
++}
++
++proptest! {
++    #[test]
++    fn reshaped_dot_product_matches(
++        left in prop::collection::vec(0..P, 1..40),
++        right in prop::collection::vec(0..P, 1..40),
++    ) {
++        each_n!(&left, &right);
++    }
++}
+diff --git a/monty-31/src/hax_reshaped.rs b/monty-31/src/hax_reshaped.rs
+index ef59cfe7..6a9a0184 100644
+--- a/monty-31/src/hax_reshaped.rs
++++ b/monty-31/src/hax_reshaped.rs
+@@ -7,6 +7,7 @@
+ //! tests in `baby-bear/tests/` can call these bodies beside the originals: a test inside this
+ //! crate has no `FieldParameters` to call the originals with.
+ 
++use crate::utils::monty_reduce_u128;
+ use crate::{MontyField31, MontyParameters};
+ 
+ /// The sum of a slice: what the last arm of `MontyField31::sum_array` computes through
+@@ -18,3 +19,25 @@ pub fn sum_slice<MP: MontyParameters>(input: &[MontyField31<MP>]) -> MontyField3
+     }
+     MontyField31::new_monty((sum % MP::PRIME as u64) as u32)
+ }
++
++/// The dot product of two slices of one length: what the last arm of `MontyField31::dot_product`
++/// computes with `chunks(4)`, `zip`, `map` and `sum`. The products of each run of four elements
++/// (the last run may be shorter) are added in a `u64`, the runs in a `u128`, which is reduced once.
++pub fn dot_product_chunked<MP: MontyParameters>(
++    lhs: &[MontyField31<MP>],
++    rhs: &[MontyField31<MP>],
++) -> MontyField31<MP> {
++    let n = lhs.len();
++    let mut acc_u128 = 0u128;
++    let mut start = 0;
++    while start < n {
++        let end = if n - start < 4 { n } else { start + 4 };
++        let mut u64_prod_sum = 0u64;
++        for i in start..end {
++            u64_prod_sum += (lhs[i].value as u64) * (rhs[i].value as u64);
++        }
++        acc_u128 += u64_prod_sum as u128;
++        start = end;
++    }
++    MontyField31::new_monty(monty_reduce_u128::<MP>(acc_u128))
++}
+diff --git a/monty-31/src/hax_roots.rs b/monty-31/src/hax_roots.rs
+index 06f3178f..d0ed5ed3 100644
+--- a/monty-31/src/hax_roots.rs
++++ b/monty-31/src/hax_roots.rs
+@@ -100,3 +100,10 @@ pub fn from_canonical_checked_i128<FP: FieldParameters>(int: i128) -> Option<Mon
+ pub fn sum_array<FP: FieldParameters, const N: usize>(input: &[MontyField31<FP>]) -> MontyField31<FP> {
+     MontyField31::<FP>::sum_array::<N>(input)
+ }
++
++pub fn dot_product<FP: FieldParameters, const N: usize>(
++    lhs: &[MontyField31<FP>; N],
++    rhs: &[MontyField31<FP>; N],
++) -> MontyField31<FP> {
++    MontyField31::<FP>::dot_product(lhs, rhs)
++}
+diff --git a/monty-31/src/monty_31.rs b/monty-31/src/monty_31.rs
+index 98d8d64e..1eb4fb7d 100644
+--- a/monty-31/src/monty_31.rs
++++ b/monty-31/src/monty_31.rs
+@@ -25,9 +25,12 @@ use rand::distr::{Distribution, StandardUniform};
+ use serde::de::Error;
+ use serde::{Deserialize, Deserializer, Serialize};
+ 
++// PATCHED: only the arm of `dot_product` that the extracted variant replaces uses it.
++#[cfg(not(hax_backend_lean))]
++use crate::utils::monty_reduce_u128;
+ use crate::utils::{
+-    add, from_monty, halve_u32, large_monty_reduce, monty_reduce, monty_reduce_u128, sub, to_monty,
+-    to_monty_64, to_monty_64_signed, to_monty_signed,
++    add, from_monty, halve_u32, large_monty_reduce, monty_reduce, sub, to_monty, to_monty_64,
++    to_monty_64_signed, to_monty_signed,
+ };
+ use crate::{FieldParameters, MontyParameters, RelativelyPrimePower, TwoAdicData};
+ 
+@@ -391,6 +394,7 @@ impl<FP: FieldParameters> PrimeCharacteristicRing for MontyField31<FP> {
+                 let sum = head_sum.min(head_sum_corr) + tail_sum.min(tail_sum_corr);
+                 Self::new_monty(large_monty_reduce::<FP>(sum))
+             }
++            #[cfg(not(hax_backend_lean))] // PATCHED
+             _ => {
+                 // For large enough N, we accumulate into a u128. This helps the compiler as it lets
+                 // it do a lot of computation in parallel as it knows that summing u128's is associative.
+@@ -412,6 +416,9 @@ impl<FP: FieldParameters> PrimeCharacteristicRing for MontyField31<FP> {
+                 // As N <= 2^34 by the earlier assertion, acc_u128 <= 2^34 * P^2 < 2^34 * 2^62 < 2^96.
+                 Self::new_monty(monty_reduce_u128::<FP>(acc_u128))
+             }
++            // PATCHED: the extracted variant takes the same sum, reshaped for the extractor.
++            #[cfg(hax_backend_lean)]
++            _ => crate::hax_reshaped::dot_product_chunked(lhs, rhs),
+         }
+     }
+ }

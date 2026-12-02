@@ -989,6 +989,14 @@ name   = "Plonky3Lean.Claims.P3BabyBear.baby_bear.BabyBear.sub.toField"
 axioms = ["Classical.choice", "Quot.sound", "propext"]
 
 [[claim]]
+name   = "Plonky3Lean.Claims.P3BabyBear.baby_bear.BabyBear.sum_array.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3BabyBear.baby_bear.BabyBear.dot_product.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
 name   = "Plonky3Lean.Claims.P3BabyBear.p3_monty_31.utils.add.spec"
 axioms = ["Classical.choice", "Quot.sound", "propext"]
 

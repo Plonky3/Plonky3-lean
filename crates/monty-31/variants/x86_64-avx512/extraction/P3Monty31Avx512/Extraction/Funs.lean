@@ -42,7 +42,7 @@ def data_traits.MontyParameters.MONTY_MASK.default {Self : Type _}
   ok (UScalar.cast .U32 i2)
 
 /-- Trait implementation: [p3_monty_31::monty_31::{impl core::clone::Clone for p3_monty_31::monty_31::MontyField31<MP>}]
-    Source: 'monty-31/src/monty_31.rs', lines 34:9-34:14 -/
+    Source: 'monty-31/src/monty_31.rs', lines 37:9-37:14 -/
 @[reducible]
 def monty_31.MontyField31.Insts.CoreCloneClone {MP : Type _}
   (corecloneCloneInst : core.clone.Clone MP) (data_traitsMontyParametersInst :

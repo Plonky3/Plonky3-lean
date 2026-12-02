@@ -134,6 +134,17 @@ theorem core.U32.Insts.CoreCmpOrd.min.spec (x y : Std.U32) :
     CoreModels.core.U32.Insts.CoreCmpOrd.min x y ⦃ r => r.val = min x.val y.val ⦄ :=
   core.cmp.Ord.min.default_u32.spec x y
 
+/-- The minimum of two unsigned 64-bit values, called through their ordering instance. -/
+@[step]
+theorem core.U64.Insts.CoreCmpOrd.min.spec (x y : Std.U64) :
+    CoreModels.core.U64.Insts.CoreCmpOrd.min x y ⦃ r => r.val = min x.val y.val ⦄ := by
+  simp only [CoreModels.core.U64.Insts.CoreCmpOrd.min, CoreModels.core.cmp.Ord.min.default,
+    CoreModels.core.cmp.min, CoreModels.core.U64.Insts.CoreCmpOrd, CoreModels.core.mkUOrd]
+  rcases Nat.lt_trichotomy x.val y.val with h | h | h
+  · simp [compare_lt_iff_lt.mpr h]; omega
+  · simp [h]
+  · simp [compare_gt_iff_gt.mpr h]; omega
+
 /-- The minimum of two machine-size values, called through their ordering instance. -/
 @[step]
 theorem core.Usize.Insts.CoreCmpOrd.min.spec (x y : Std.Usize) :
