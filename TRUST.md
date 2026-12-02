@@ -41,13 +41,26 @@ for every crate: `Debug` bodies become `opaque`, and serde is excluded.
 Extraction is target-scoped to `thumbv7em-none-eabi`. That target has no SIMD,
 so the models are of the portable scalar paths. The exceptions are AVX2, NEON
 and AVX-512: the `x86_64-avx2`, `aarch64-neon` and `x86_64-avx512` variants of
-p3-field, p3-monty-31 and p3-baby-bear are extracted for x86_64 and AArch64
-against models of the `core::arch` intrinsics (`arch/`), which are trusted. Of
-that code, only BabyBear's packed `Add`, `Sub`, `Mul`, `Neg` and `halve_avx2` /
-`halve_neon` / `halve_avx512`, and its AVX2 dot-product kernels `dot_product_2` and
-`dot_product_4` to `dot_product_8`, are claimed
-(`Plonky3Lean/Claims/BabyBear/Avx2.lean`, `Neon.lean` and `Avx512.lean`).
+p3-field, p3-monty-31, p3-baby-bear and p3-koala-bear are extracted for x86_64
+and AArch64 against models of the `core::arch` intrinsics (`arch/`), which are
+trusted. Of that code, only BabyBear's and KoalaBear's packed `Add`, `Sub`,
+`Mul`, `Neg` and `halve_avx2` / `halve_neon` / `halve_avx512`, and their AVX2
+dot-product kernels `dot_product_2` and `dot_product_4` to `dot_product_8`, are
+claimed (`Avx2.lean`, `Neon.lean` and `Avx512.lean` in
+`Plonky3Lean/Claims/BabyBear/` and `Plonky3Lean/Claims/KoalaBear/`). The packed
+code is p3-monty-31's, shared by the two fields: each field's claims rest on the
+same proofs, at its own `PACKED_P` and `PACKED_MU`.
 Nothing here describes the rest of these code paths.
+
+KoalaBear's packed Poseidon2 layers call three intrinsics BabyBear's code does
+not: `_mm256_mullo_epi32`, `_mm256_bslli_epi128` and `_mm512_mullo_epi32`. They
+are modelled in `arch/` so that p3-koala-bear compiles against the models; no
+claim reaches them. The two `mullo` models follow the Intrinsics Guide's
+Operation for the masked form (`_mm256_mask_mullo_epi32`) without the mask, and
+the `bslli` model follows the `VPSLLDQ` (VEX.256) Operation in Intel's Software
+Developer's Manual, rather than each intrinsic's own Guide entry. The AVX2 two
+are tested against the hardware and `_mm512_mullo_epi32` as the other AVX-512
+models are (below).
 
 The AVX2 and NEON models are reviewed against Intel's and Arm's pseudocode and
 checked against the hardware by `arch/tests/`. **The AVX-512 models

@@ -141,6 +141,7 @@ binary256!(maddubs_epi16, _mm256_maddubs_epi16);
 binary256!(sign_epi32, _mm256_sign_epi32);
 binary256!(unpacklo_epi64, _mm256_unpacklo_epi64);
 binary256!(unpackhi_epi64, _mm256_unpackhi_epi64);
+binary256!(mullo_epi32, _mm256_mullo_epi32);
 
 /// A binary 128-bit shim against its intrinsic, on the low halves of every case.
 macro_rules! binary128 {
@@ -222,6 +223,19 @@ fn shifts<const I: i32>(cases: &[([u32; 8], [u32; 8])]) {
             agree(&format!("{name}::<{I}>"), &a, &[], &lanes(h), &s.0);
         }
     }
+}
+
+fn bslli_epi128<const I: i32>(cases: &[([u32; 8], [u32; 8])]) {
+    for &(a, _) in cases {
+        let h = lanes(unsafe { hw::_mm256_bslli_epi128::<I>(hw256(a)) });
+        let s = unsafe { shim::_mm256_bslli_epi128::<I>(sh256(a)) }.0;
+        agree(&format!("_mm256_bslli_epi128::<{I}>"), &a, &[], &h, &s);
+    }
+}
+
+#[test]
+fn bslli_epi128_every_imm8() {
+    each_imm8!(bslli_epi128, &cases(RANDOM_PER_IMM));
 }
 
 #[test]

@@ -1,0 +1,138 @@
+# Patch:        010-redirect-simd-intrinsics
+# Phase:        pre
+# Target:       koala-bear/Cargo.toml, koala-bear/src/aarch64_neon/packing.rs, koala-bear/src/aarch64_neon/poseidon2.rs, koala-bear/src/x86_64_avx2/packing.rs, koala-bear/src/x86_64_avx2/poseidon2.rs, koala-bear/src/x86_64_avx512/packing.rs, koala-bear/src/x86_64_avx512/poseidon2.rs
+# Hunks:        7
+# Class:        cfg-hide
+# Gap:          docs/extractor-issues.md 210: the `core::arch` intrinsics have no
+#               Rust bodies to extract.
+# Cost:         none in a normal build: p3-arch-shims is a dependency only
+#               under cfg(hax_backend_lean). In the extracted SIMD variants each
+#               intrinsic is its model in `arch/` (p3-arch-shims), trusted:
+#               reviewed against the vendor's pseudocode and tested against
+#               the hardware (`arch/tests/`).
+# Upstreamable: no: the models exist only for the extractor. Models of the
+#               intrinsics in the extractor's library would make it unnecessary.
+# Drop when:    the extractor models the `core::arch` intrinsics.
+# Test:         xcheck p3-koala-bear x86_64-unknown-linux-gnu -Ctarget-feature=+avx2;
+#               xcheck p3-koala-bear x86_64-unknown-linux-gnu -Ctarget-feature=+avx2 --cfg hax_backend_lean;
+#               xcheck p3-koala-bear x86_64-unknown-linux-gnu -Ctarget-feature=+avx512f;
+#               xcheck p3-koala-bear x86_64-unknown-linux-gnu -Ctarget-feature=+avx512f --cfg hax_backend_lean;
+#               xcheck p3-koala-bear aarch64-unknown-linux-gnu -Ctarget-feature=+neon;
+#               xcheck p3-koala-bear aarch64-unknown-linux-gnu -Ctarget-feature=+neon --cfg hax_backend_lean
+# Mutation:     KoalaBear's AVX2 packing imports the models in a normal build,
+#               which has no p3-arch-shims dependency, so the x86_64 build fails.
+#
+# KoalaBear's SIMD files name the vector types, and its packed Poseidon2 layers
+# call intrinsics, from `core::arch`. monty-31's redirects (its patches 020,
+# 030 and 040) make the shared packed code use `p3_arch_shims` under the cfg,
+# so KoalaBear's parameters (`PACKED_P`, `PACKED_MU`) and its Poseidon2 layers
+# must name the same types or the crate does not compile under the cfg. Each
+# file imports `core::arch` in a normal build and `p3_arch_shims` under the
+# cfg, as BabyBear's do; no other line changes. One patch covers the three
+# backends because the change is the same line in each.
+#
+# The packed Poseidon2 layers are redirected only so that the crate compiles:
+# no extraction root reaches them, and nothing is claimed about them. They call
+# three intrinsics BabyBear's do not (`_mm256_mullo_epi32`,
+# `_mm256_bslli_epi128`, `_mm512_mullo_epi32`), whose models are in `arch/`.
+#
+# The tests compile each backend for its target: as shipped, which can only use
+# `core::arch` since p3-arch-shims is not a dependency without the cfg; and
+# under the cfg, which shows that the models fit every call site.
+#
+# Tested:     test-pre-patches.py: 6715 of 6769 upstream tests pass as
+#             shipped, 6715 with the pre-patches; 0 divergences from this patch.
+#
+diff --git a/koala-bear/Cargo.toml b/koala-bear/Cargo.toml
+index 503fa067..e574e4b3 100644
+--- a/koala-bear/Cargo.toml
++++ b/koala-bear/Cargo.toml
+@@ -19,6 +19,10 @@ p3-symmetric.workspace = true
+ 
+ rand.workspace = true
+ 
++# PATCHED: hax's Lean backend compiles the SIMD backends against the intrinsic models.
++[target.'cfg(hax_backend_lean)'.dependencies]
++p3-arch-shims = { path = "../../arch" }
++
+ [dev-dependencies]
+ p3-dft = { path = "../dft" }
+ p3-field-testing = { path = "../field-testing" }
+diff --git a/koala-bear/src/aarch64_neon/packing.rs b/koala-bear/src/aarch64_neon/packing.rs
+index e1ff021b..2e7709b2 100644
+--- a/koala-bear/src/aarch64_neon/packing.rs
++++ b/koala-bear/src/aarch64_neon/packing.rs
+@@ -1,4 +1,8 @@
++// PATCHED: under hax's Lean backend, the lane-array models of the intrinsics.
++#[cfg(not(hax_backend_lean))]
+ use core::arch::aarch64::{int32x4_t, uint32x4_t};
++#[cfg(hax_backend_lean)]
++use p3_arch_shims::aarch64::{int32x4_t, uint32x4_t};
+ use core::mem::transmute;
+ 
+ use p3_monty_31::{MontyParametersNeon, PackedMontyField31Neon};
+diff --git a/koala-bear/src/aarch64_neon/poseidon2.rs b/koala-bear/src/aarch64_neon/poseidon2.rs
+index 0d3b3347..c5454b74 100644
+--- a/koala-bear/src/aarch64_neon/poseidon2.rs
++++ b/koala-bear/src/aarch64_neon/poseidon2.rs
+@@ -1,4 +1,8 @@
++// PATCHED: under hax's Lean backend, the lane-array models of the intrinsics.
++#[cfg(not(hax_backend_lean))]
+ use core::arch::aarch64::uint32x4_t;
++#[cfg(hax_backend_lean)]
++use p3_arch_shims::aarch64::uint32x4_t;
+ 
+ use p3_monty_31::{
+     InternalLayerParametersNeon, mul_2exp_neg_n_neon, mul_2exp_neg_two_adicity_neon,
+diff --git a/koala-bear/src/x86_64_avx2/packing.rs b/koala-bear/src/x86_64_avx2/packing.rs
+index 86f406b4..f56cbc16 100644
+--- a/koala-bear/src/x86_64_avx2/packing.rs
++++ b/koala-bear/src/x86_64_avx2/packing.rs
+@@ -1,4 +1,8 @@
++// PATCHED: under hax's Lean backend, the lane-array models of the intrinsics.
++#[cfg(not(hax_backend_lean))]
+ use core::arch::x86_64::__m256i;
++#[cfg(hax_backend_lean)]
++use p3_arch_shims::x86_64::__m256i;
+ use core::mem::transmute;
+ 
+ use p3_monty_31::{MontyParametersAVX2, PackedMontyField31AVX2};
+diff --git a/koala-bear/src/x86_64_avx2/poseidon2.rs b/koala-bear/src/x86_64_avx2/poseidon2.rs
+index 6f3354ac..40b5af26 100644
+--- a/koala-bear/src/x86_64_avx2/poseidon2.rs
++++ b/koala-bear/src/x86_64_avx2/poseidon2.rs
+@@ -1,4 +1,8 @@
++// PATCHED: under hax's Lean backend, the lane-array models of the intrinsics.
++#[cfg(not(hax_backend_lean))]
+ use core::arch::x86_64::{self, __m256i};
++#[cfg(hax_backend_lean)]
++use p3_arch_shims::x86_64::{self, __m256i};
+ use core::mem::transmute;
+ 
+ use p3_monty_31::{
+diff --git a/koala-bear/src/x86_64_avx512/packing.rs b/koala-bear/src/x86_64_avx512/packing.rs
+index 02f41332..84b96f2e 100644
+--- a/koala-bear/src/x86_64_avx512/packing.rs
++++ b/koala-bear/src/x86_64_avx512/packing.rs
+@@ -1,4 +1,8 @@
++// PATCHED: under hax's Lean backend, the lane-array models of the intrinsics.
++#[cfg(not(hax_backend_lean))]
+ use core::arch::x86_64::__m512i;
++#[cfg(hax_backend_lean)]
++use p3_arch_shims::x86_64::__m512i;
+ use core::mem::transmute;
+ 
+ use p3_monty_31::{MontyParametersAVX512, PackedMontyField31AVX512};
+diff --git a/koala-bear/src/x86_64_avx512/poseidon2.rs b/koala-bear/src/x86_64_avx512/poseidon2.rs
+index ec82e298..53f986c1 100644
+--- a/koala-bear/src/x86_64_avx512/poseidon2.rs
++++ b/koala-bear/src/x86_64_avx512/poseidon2.rs
+@@ -1,4 +1,8 @@
++// PATCHED: under hax's Lean backend, the lane-array models of the intrinsics.
++#[cfg(not(hax_backend_lean))]
+ use core::arch::x86_64::{self, __m512i};
++#[cfg(hax_backend_lean)]
++use p3_arch_shims::x86_64::{self, __m512i};
+ 
+ use p3_monty_31::{
+     InternalLayerParametersAVX512, mul_neg_2exp_neg_8_avx512, mul_neg_2exp_neg_n_avx512,

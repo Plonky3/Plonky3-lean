@@ -1,4 +1,4 @@
-//! The SSE and AVX/AVX2 integer intrinsics BabyBear's AVX2 backend uses.
+//! The SSE and AVX/AVX2 integer intrinsics BabyBear's and KoalaBear's AVX2 backends use.
 //!
 //! Each doc comment quotes the *Operation* section of Intel's Intrinsics Guide, which the body
 //! transcribes. Bit ranges `[h:l]` of a 256-bit vector are lanes of the `[u32; 8]` array: lane `k`
@@ -482,4 +482,50 @@ pub unsafe fn _mm_min_epu32(a: __m128i, b: __m128i) -> __m128i {
 #[inline]
 pub unsafe fn _mm_set1_epi32(a: i32) -> __m128i {
     __m128i([a as u32; 4])
+}
+
+/// `_mm256_mullo_epi32` (`vpmulld`).
+///
+/// `FOR j := 0 to 7; i := j*32; tmp[63:0] := a[i+31:i] * b[i+31:i]; dst[i+31:i] := tmp[31:0]; ENDFOR`
+/// (the Guide's Operation for `_mm256_mask_mullo_epi32`, without the mask: the low 32 bits of
+/// each product, which are the same for a signed and an unsigned product).
+#[inline]
+pub unsafe fn _mm256_mullo_epi32(a: __m256i, b: __m256i) -> __m256i {
+    let mut dst = [0u32; 8];
+    let mut j = 0;
+    while j < 8 {
+        dst[j] = a.0[j].wrapping_mul(b.0[j]);
+        j += 1;
+    }
+    __m256i(dst)
+}
+
+/// 128-bit half `h` of a 256-bit vector: lanes `4h` (lowest) to `4h + 3`.
+const fn lane128(a: &[u32; 8], h: usize) -> u128 {
+    (a[4 * h] as u128)
+        | ((a[4 * h + 1] as u128) << 32)
+        | ((a[4 * h + 2] as u128) << 64)
+        | ((a[4 * h + 3] as u128) << 96)
+}
+
+/// `_mm256_bslli_epi128` (`vpslldq`): each 128-bit half shifted left by `imm8` bytes.
+///
+/// `TEMP := COUNT; IF (TEMP > 15) THEN TEMP := 16; FI;`
+/// `DEST[127:0] := SRC[127:0] << (TEMP * 8); DEST[255:128] := SRC[255:128] << (TEMP * 8)`
+/// (the Operation of `VPSLLDQ`, VEX.256, in Intel's Software Developer's Manual; a shift by 16
+/// bytes leaves zero).
+#[inline]
+pub unsafe fn _mm256_bslli_epi128<const IMM8: i32>(a: __m256i) -> __m256i {
+    let count = imm8(IMM8);
+    let mut dst = [0u32; 8];
+    let mut h = 0;
+    while h < 2 {
+        let v = if count > 15 { 0 } else { lane128(&a.0, h) << (8 * count) };
+        dst[4 * h] = v as u32;
+        dst[4 * h + 1] = (v >> 32) as u32;
+        dst[4 * h + 2] = (v >> 64) as u32;
+        dst[4 * h + 3] = (v >> 96) as u32;
+        h += 1;
+    }
+    __m256i(dst)
 }

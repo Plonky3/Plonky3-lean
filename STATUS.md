@@ -15,7 +15,7 @@ target `thumbv7em-none-eabi`
 | Crate | State | Generated lines | Hand-written lines | `opaque` | Mirrored | Dropped by the extractor | Patches (pre / post) | Patches with a cost |
 |---|---|---:|---:|---:|---:|---:|---|---|
 | `air` | scoped | 364 | 935 | 0 | 67 | 0 | 0 / 1 | post `010` |
-| `arch-shims` | extracted | 5352 | 156 | 10 | 0 | 0 | 0 / 1 |  |
+| `arch-shims` | extracted | 5529 | 156 | 10 | 0 | 0 | 0 / 1 |  |
 | `baby-bear` | extracted | 2953 | 126 | 4 | 0 | 0 | 5 / 3 | pre `020`, pre `030`, pre `040`, pre `050` |
 | `batch-stark` | scoped | 116 | 1413 | 0 | 81 | 0 | 0 / 0 |  |
 | `binary-dft` | scoped | 1073 | 694 | 2 | 52 | 0 | 2 / 1 | pre `010`, pre `020`, post `010` |
@@ -36,7 +36,7 @@ target `thumbv7em-none-eabi`
 | `goldilocks` | scoped | 574 | 428 | 0 | 19 | 27 | 1 / 1 |  |
 | `keccak` | scoped | 1109 | 43 | 0 | 0 | 6 | 2 / 2 | pre `010`, pre `020` |
 | `keccak-air` | scoped | 624 | 773 | 0 | 48 | 0 | 0 / 0 |  |
-| `koala-bear` | extracted | 3024 | 126 | 4 | 0 | 0 | 0 / 3 |  |
+| `koala-bear` | extracted | 3024 | 126 | 4 | 0 | 0 | 1 / 3 | pre `010` |
 | `lookup` | scoped | 275 | 898 | 0 | 58 | 0 | 0 / 0 |  |
 | `matrix` | scoped | 1625 | 263 | 0 | 12 | 0 | 3 / 3 | pre `020`, pre `030`, post `020`, post `030` |
 | `mds` | scoped | 101 | 46 | 0 | 0 | 0 | 0 / 0 |  |
@@ -81,6 +81,9 @@ A crate extracted again for another target (`[[variant]]` in its `crate.toml`), 
 | `field@x86_64-avx2` | `x86_64-unknown-linux-gnu +avx2` | `P3FieldAvx2` | `p3_field` | 85 | 33 | 0 | 0 | 0 |
 | `field@aarch64-neon` | `aarch64-unknown-linux-gnu +neon` | `P3FieldNeon` | `p3_field` | 85 | 33 | 0 | 0 | 0 |
 | `field@x86_64-avx512` | `x86_64-unknown-linux-gnu +avx512f` | `P3FieldAvx512` | `p3_field` | 85 | 34 | 0 | 0 | 0 |
+| `koala-bear@x86_64-avx2` | `x86_64-unknown-linux-gnu +avx2` | `P3KoalaBearAvx2` | `p3_koala_bear_avx2` | 198 | 127 | 0 | 0 | 1 |
+| `koala-bear@aarch64-neon` | `aarch64-unknown-linux-gnu +neon` | `P3KoalaBearNeon` | `p3_koala_bear_neon` | 198 | 127 | 0 | 0 | 1 |
+| `koala-bear@x86_64-avx512` | `x86_64-unknown-linux-gnu +avx512f` | `P3KoalaBearAvx512` | `p3_koala_bear_avx512` | 198 | 127 | 0 | 0 | 1 |
 | `monty-31@x86_64-avx2` | `x86_64-unknown-linux-gnu +avx2` | `P3Monty31Avx2` | `p3_monty_31_avx2` | 852 | 118 | 0 | 1 | 1 |
 | `monty-31@aarch64-neon` | `aarch64-unknown-linux-gnu +neon` | `P3Monty31Neon` | `p3_monty_31_neon` | 428 | 129 | 0 | 0 | 1 |
 | `monty-31@x86_64-avx512` | `x86_64-unknown-linux-gnu +avx512f` | `P3Monty31Avx512` | `p3_monty_31_avx512` | 413 | 118 | 0 | 0 | 1 |
@@ -569,6 +572,21 @@ Nothing translated is dropped.
 charon errors: 0.
 Nothing translated is dropped.
 
+### `koala-bear@x86_64-avx2`
+
+charon errors: 0.
+Nothing translated is dropped.
+
+### `koala-bear@aarch64-neon`
+
+charon errors: 0.
+Nothing translated is dropped.
+
+### `koala-bear@x86_64-avx512`
+
+charon errors: 0.
+Nothing translated is dropped.
+
 ### `monty-31@x86_64-avx2`
 
 charon errors: 0.
@@ -593,7 +611,7 @@ Nothing translated is dropped.
 Every `opaque` constant, all hand-written. An opaque constant is not an axiom: it
 adds nothing to a claim's axioms, and Lean cannot unfold it, so a proof about code
 that mentions one would go through for any value of it. *Claims* counts the claims
-(of 1971) whose dependencies include it; reaching one is not using it.
+(of 2025) whose dependencies include it; reaching one is not using it.
 
 | Crate | Constant | Why | Claims |
 |---|---|---|---:|
@@ -621,7 +639,7 @@ that mentions one would go through for any value of it. *Claims* counts the clai
 | `field` | `p3_field.field.Field.unmodelledCopy` | no model that builds a field instance projects it | 0 |
 | `field` | `p3_field.field.PrimeField.unmodelledField` | no model that builds a prime field instance projects it | 0 |
 | `field` | `p3_field.field.PrimeField.unmodelledQuotientMapU64` | no model that builds a prime field instance projects it | 0 |
-| `koala-bear` | `koala_bear.KoalaBearParameters.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 69 |
+| `koala-bear` | `koala_bear.KoalaBearParameters.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 123 |
 | `koala-bear` | `mds.MDSKoalaBearData.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 0 |
 | `koala-bear` | `poseidon1.KoalaBearPoseidonParameters.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 0 |
 | `koala-bear` | `poseidon2.KoalaBearInternalLayerParameters.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 0 |
@@ -664,7 +682,7 @@ Every `[[mirror]]` entry: a hand-written Lean declaration that transcribes a Rus
 item, re-read by hand when upstream changes it until `tools/mirror` hashes the Rust
 item. *Extractor* says what the last extraction did with the Rust item: dropped
 after translating it, or not translated (a stub's item, or not reached). *Claims*
-counts the claims (of 1971) whose dependencies include the declaration.
+counts the claims (of 2025) whose dependencies include the declaration.
 
 | Crate | Lean | Rust | Extractor | Claims |
 |---|---|---|---|---:|
@@ -2193,6 +2211,7 @@ counts the claims (of 1971) whose dependencies include the declaration.
 | `challenger/pre/010-extraction-roots` | none in a normal build: the module exists only under cfg(hax_backend_lean). In the extracted variant it adds free functions, each of which calls one method of the crate. No existing body changes. |
 | `keccak/pre/010-extraction-roots` | none in a normal build: the module exists only under cfg(hax_backend_lean). In the extracted variant it adds free functions, each of which calls one method of the crate. No existing body changes. |
 | `keccak/pre/020-reshape-batch-and-lane` | none in a normal build: only the selection is behind cfg(hax_backend_lean). In the extracted variant, the batched hash and the one-lane permutation call the reshaped bodies, which a differential test equates with the originals. |
+| `koala-bear/pre/010-redirect-simd-intrinsics` | none in a normal build: p3-arch-shims is a dependency only under cfg(hax_backend_lean). In the extracted SIMD variants each intrinsic is its model in `arch/` (p3-arch-shims), trusted: reviewed against the vendor's pseudocode and tested against the hardware (`arch/tests/`). |
 | `matrix/pre/020-cfg-hide-row-iterators` | none in a normal build: every change is behind cfg(hax_lean_matrix), which only p3-matrix's extraction sets. In the extracted variant, the matrix trait keeps only the shape, element access and strided view. |
 | `matrix/pre/030-extraction-roots` | none in a normal build: the module exists only under cfg(hax_backend_lean). In the extracted variant it adds free functions, each of which calls one item of the crate. |
 | `matrix/post/020-trait-default-for-impl-def` | none: the attribute only lets `impl_def` unfold the definition. |
@@ -3736,6 +3755,22 @@ Every theorem in `Plonky3Lean.Claims`, without the `Plonky3Lean.Claims.` prefix.
 | `P3Keccak.tiny_keccak.keccakf.RC.eq_lfsr` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3Keccak.tiny_keccak.keccakf.eq_fips` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3Keccak.tiny_keccak.keccakf.zero` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.KoalaBearParameters.MontyParameters.toPortable` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.KoalaBearParameters.valid` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.add.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.add.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.add.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.mul.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.mul.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.mul.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.neg.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.neg.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.neg.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.sub.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.sub.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.sub.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.halve_neon.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.aarch64_neon.halve_neon.toField` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3KoalaBear.koala_bear.KoalaBear.add.toField` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3KoalaBear.koala_bear.KoalaBear.from_monty.toField` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3KoalaBear.koala_bear.KoalaBear.halve.toField` | `Classical.choice`, `Quot.sound`, `propext` |
@@ -3814,6 +3849,44 @@ Every theorem in `Plonky3Lean.Claims`, without the `Plonky3Lean.Claims.` prefix.
 | `P3KoalaBear.poseidon2.const_check_6.holds` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3KoalaBear.poseidon2.const_check_7.holds` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3KoalaBear.poseidon2.const_check_8.holds` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.KoalaBearParameters.MontyParameters.toPortable` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.KoalaBearParameters.valid` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.add.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.add.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.add.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.mul.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.mul.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.mul.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.neg.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.neg.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.neg.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.sub.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.sub.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.sub.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.dot_product_2.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.dot_product_4.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.dot_product_5.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.dot_product_6.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.dot_product_7.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.dot_product_8.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.halve_avx2.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx2.halve_avx2.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.KoalaBearParameters.MontyParameters.toPortable` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.KoalaBearParameters.valid` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.add.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.add.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.add.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.mul.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.mul.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.mul.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.neg.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.neg.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.neg.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.sub.from_vector_arg` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.sub.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.sub.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.halve_avx512.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3KoalaBear.x86_64_avx512.halve_avx512.toField` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3MerkleTree.mmcs.hax_reshaped.arity_schedule_and_proof_levels.arities` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3MerkleTree.mmcs.hax_reshaped.arity_schedule_and_proof_levels.binary` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3MerkleTree.mmcs.hax_reshaped.arity_schedule_and_proof_levels.never_returns_8_4_2` | `Classical.choice`, `Quot.sound`, `propext` |

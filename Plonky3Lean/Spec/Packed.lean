@@ -2,12 +2,16 @@ module
 
 public import Plonky3Lean.Spec.Monty31
 public import Plonky3Lean.Spec.BabyBear
+public import Plonky3Lean.Spec.KoalaBear
 public import P3Monty31Avx2
 public import P3BabyBearAvx2
+public import P3KoalaBearAvx2
 public import P3Monty31Neon
 public import P3BabyBearNeon
+public import P3KoalaBearNeon
 public import P3Monty31Avx512
 public import P3BabyBearAvx512
+public import P3KoalaBearAvx512
 
 @[expose] public section
 
@@ -33,6 +37,9 @@ the `P3Monty31Avx2` variant (`crates/monty-31/variants/x86_64-avx2`), in the nam
   `BabyBearPackedParams` and `BabyBearMontyParamsAvx2` the dictionaries the baby-bear variant
   (`P3BabyBearAvx2`, `crates/baby-bear/variants/x86_64-avx2`) extracts for
   `BabyBearParameters`. Each is an alias of a generated name and adds nothing to it.
+* **KoalaBear's names.** `PackedKoalaBearAVX2`, `KoalaBearPackedParams` and
+  `KoalaBearMontyParamsAvx2`, likewise, for the koala-bear variant (`P3KoalaBearAvx2`,
+  `crates/koala-bear/variants/x86_64-avx2`) and `KoalaBearParameters`.
 
 The NEON backend's readings, at width 4, are in `Neon`, and the AVX-512 backend's, at width
 16, in `Avx512` (below).
@@ -119,6 +126,21 @@ noncomputable abbrev BabyBearPackedParams :=
 noncomputable abbrev BabyBearMontyParamsAvx2 :=
   p3_baby_bear_avx2.baby_bear.BabyBearParameters.Insts.P3_monty_31Data_traitsMontyParameters
 
+/-! ## KoalaBear -/
+
+/-- Rust's `PackedKoalaBearAVX2 = PackedMontyField31AVX2<KoalaBearParameters>`. -/
+abbrev PackedKoalaBearAVX2 := PackedAvx2 p3_koala_bear.koala_bear.KoalaBearParameters
+
+/-- The `PackedMontyParameters` dictionary the koala-bear variant extracts for
+`KoalaBearParameters` on x86_64 with AVX2: its `MontyParameters` and its `MontyParametersAVX2`
+(`PACKED_P`, `PACKED_MU`, `koala-bear/src/x86_64_avx2/packing.rs`). -/
+noncomputable abbrev KoalaBearPackedParams :=
+  p3_koala_bear_avx2.koala_bear.KoalaBearParameters.Insts.P3_monty_31Data_traitsPackedMontyParameters
+
+/-- Its `MontyParameters` dictionary, in the monty-31 variant's record. -/
+noncomputable abbrev KoalaBearMontyParamsAvx2 :=
+  p3_koala_bear_avx2.koala_bear.KoalaBearParameters.Insts.P3_monty_31Data_traitsMontyParameters
+
 /-! ## NEON
 
 p3-monty-31's NEON backend packs four `MontyField31` into one `uint32x4_t`, and its
@@ -201,6 +223,21 @@ noncomputable abbrev BabyBearPackedParams :=
 noncomputable abbrev BabyBearMontyParamsNeon :=
   p3_baby_bear_neon.baby_bear.BabyBearParameters.Insts.P3_monty_31Data_traitsMontyParameters
 
+/-! ### KoalaBear -/
+
+/-- Rust's `PackedKoalaBearNeon = PackedMontyField31Neon<KoalaBearParameters>`. -/
+abbrev PackedKoalaBearNeon := PackedNeon p3_koala_bear.koala_bear.KoalaBearParameters
+
+/-- The `PackedMontyParameters` dictionary the koala-bear variant extracts for
+`KoalaBearParameters` on AArch64: its `MontyParameters` and its `MontyParametersNeon`
+(`PACKED_P`, `PACKED_MU`, `koala-bear/src/aarch64_neon/packing.rs`). -/
+noncomputable abbrev KoalaBearPackedParams :=
+  p3_koala_bear_neon.koala_bear.KoalaBearParameters.Insts.P3_monty_31Data_traitsPackedMontyParameters
+
+/-- Its `MontyParameters` dictionary, in the monty-31 variant's record. -/
+noncomputable abbrev KoalaBearMontyParamsNeon :=
+  p3_koala_bear_neon.koala_bear.KoalaBearParameters.Insts.P3_monty_31Data_traitsMontyParameters
+
 end Neon
 
 /-! ## AVX-512
@@ -277,6 +314,21 @@ noncomputable abbrev BabyBearPackedParams :=
 /-- Its `MontyParameters` dictionary, in the monty-31 variant's record. -/
 noncomputable abbrev BabyBearMontyParamsAvx512 :=
   p3_baby_bear_avx512.baby_bear.BabyBearParameters.Insts.P3_monty_31Data_traitsMontyParameters
+
+/-! ### KoalaBear -/
+
+/-- Rust's `PackedKoalaBearAVX512 = PackedMontyField31AVX512<KoalaBearParameters>`. -/
+abbrev PackedKoalaBearAVX512 := PackedAvx512 p3_koala_bear.koala_bear.KoalaBearParameters
+
+/-- The `PackedMontyParameters` dictionary the koala-bear variant extracts for
+`KoalaBearParameters` on x86_64 with AVX-512F: its `MontyParameters` and its `MontyParametersAVX512`
+(`PACKED_P`, `PACKED_MU`, `koala-bear/src/x86_64_avx512/packing.rs`). -/
+noncomputable abbrev KoalaBearPackedParams :=
+  p3_koala_bear_avx512.koala_bear.KoalaBearParameters.Insts.P3_monty_31Data_traitsPackedMontyParameters
+
+/-- Its `MontyParameters` dictionary, in the monty-31 variant's record. -/
+noncomputable abbrev KoalaBearMontyParamsAvx512 :=
+  p3_koala_bear_avx512.koala_bear.KoalaBearParameters.Insts.P3_monty_31Data_traitsMontyParameters
 
 end Avx512
 

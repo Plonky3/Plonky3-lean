@@ -1,6 +1,6 @@
-//! The AVX-512 intrinsics BabyBear's AVX-512 backend uses: AVX-512F, and the few from
+//! The AVX-512 intrinsics BabyBear's and KoalaBear's AVX-512 backends use: AVX-512F, and the few from
 //! AVX-512BW (`madd`, `maddubs`), AVX-512VL (the masked 256-bit forms) and AVX-512VBMI2
-//! (`shrdi`) that its code names.
+//! (`shrdi`) that their code names.
 //!
 //! Each doc comment quotes the *Operation* section of Intel's Intrinsics Guide, which the body
 //! transcribes. Bit ranges `[h:l]` of a 512-bit vector are lanes of the `[u32; 16]` array: lane
@@ -812,4 +812,19 @@ pub unsafe fn _mm512_castsi512_si256(a: __m512i) -> __m256i {
     __m256i([
         a.0[0], a.0[1], a.0[2], a.0[3], a.0[4], a.0[5], a.0[6], a.0[7],
     ])
+}
+
+/// `_mm512_mullo_epi32` (`vpmulld`).
+///
+/// `FOR j := 0 to 15; i := j*32; tmp[63:0] := a[i+31:i] * b[i+31:i]; dst[i+31:i] := tmp[31:0]; ENDFOR`
+/// (as for `_mm256_mullo_epi32`, at sixteen lanes: the low 32 bits of each product).
+#[inline]
+pub unsafe fn _mm512_mullo_epi32(a: __m512i, b: __m512i) -> __m512i {
+    let mut dst = [0u32; 16];
+    let mut j = 0;
+    while j < 16 {
+        dst[j] = a.0[j].wrapping_mul(b.0[j]);
+        j += 1;
+    }
+    __m512i(dst)
 }

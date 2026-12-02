@@ -3006,6 +3006,138 @@ def x86_64.avx2._mm_set1_epi32 (a : Std.I32) : RustM x86_64.types.M128i := do
   let a1 ← core.array.repeat 4#usize core.U32.Insts.CoreCloneClone i
   ok a1
 
+/-- [p3_arch_shims::x86_64::avx2::_mm256_mullo_epi32]: loop body 0:
+    Source: 'src/x86_64/avx2.rs', lines 496:4-499:5
+    Visibility: public -/
+@[rust_loop_body]
+def x86_64.avx2._mm256_mullo_epi32_loop.body
+  (a : x86_64.types.M256i) (b : x86_64.types.M256i)
+  (dst : Array Std.U32 8#usize) (j : Std.Usize) :
+  RustM (ControlFlow (x86_64.types.M256i × x86_64.types.M256i × (Array
+    Std.U32 8#usize) × Std.Usize) (Array Std.U32 8#usize))
+  := do
+  if j < 8#usize
+  then
+    let i ← Array.index_usize a j
+    let i1 ← Array.index_usize b j
+    let i2 ← core.num.U32.wrapping_mul i i1
+    let a1 ← Array.update dst j i2
+    let j1 ← j + 1#usize
+    ok (cont (a, b, a1, j1))
+  else ok (done dst)
+
+/-- [p3_arch_shims::x86_64::avx2::_mm256_mullo_epi32]: loop 0:
+    Source: 'src/x86_64/avx2.rs', lines 496:4-499:5
+    Visibility: public -/
+@[rust_loop]
+def x86_64.avx2._mm256_mullo_epi32_loop
+  (a : x86_64.types.M256i) (b : x86_64.types.M256i)
+  (dst : Array Std.U32 8#usize) (j : Std.Usize) :
+  RustM (Array Std.U32 8#usize)
+  := do
+  loop
+    (fun (a1, b1, dst1, j1) => x86_64.avx2._mm256_mullo_epi32_loop.body a1 b1
+      dst1 j1)
+    (a, b, dst, j)
+
+/-- [p3_arch_shims::x86_64::avx2::_mm256_mullo_epi32]:
+    Source: 'src/x86_64/avx2.rs', lines 493:0-501:1
+    Visibility: public -/
+def x86_64.avx2._mm256_mullo_epi32
+  (a : x86_64.types.M256i) (b : x86_64.types.M256i) :
+  RustM x86_64.types.M256i
+  := do
+  let dst ← core.array.repeat 8#usize core.U32.Insts.CoreCloneClone 0#u32
+  let dst1 ← x86_64.avx2._mm256_mullo_epi32_loop a b dst 0#usize
+  ok dst1
+
+/-- [p3_arch_shims::x86_64::avx2::lane128]:
+    Source: 'src/x86_64/avx2.rs', lines 504:0-509:1 -/
+def x86_64.avx2.lane128
+  (a : Array Std.U32 8#usize) (h : Std.Usize) : RustM Std.U128 := do
+  let i ← 4#usize * h
+  let i1 ← Array.index_usize a i
+  let i2 ← lift (UScalar.cast .U128 i1)
+  let i3 ← i + 1#usize
+  let i4 ← Array.index_usize a i3
+  let i5 ← lift (UScalar.cast .U128 i4)
+  let i6 ← i5 <<< 32#i32
+  let i7 ← lift (i2 ||| i6)
+  let i8 ← i + 2#usize
+  let i9 ← Array.index_usize a i8
+  let i10 ← lift (UScalar.cast .U128 i9)
+  let i11 ← i10 <<< 64#i32
+  let i12 ← lift (i7 ||| i11)
+  let i13 ← i + 3#usize
+  let i14 ← Array.index_usize a i13
+  let i15 ← lift (UScalar.cast .U128 i14)
+  let i16 ← i15 <<< 96#i32
+  ok (i12 ||| i16)
+
+/-- [p3_arch_shims::x86_64::avx2::_mm256_bslli_epi128]: loop body 0:
+    Source: 'src/x86_64/avx2.rs', lines 522:4-529:5
+    Visibility: public -/
+@[rust_loop_body]
+def x86_64.avx2._mm256_bslli_epi128_loop.body
+  (count : Std.U32) (a : x86_64.types.M256i) (dst : Array Std.U32 8#usize)
+  (h : Std.Usize) :
+  RustM (ControlFlow (x86_64.types.M256i × (Array Std.U32 8#usize) ×
+    Std.Usize) (Array Std.U32 8#usize))
+  := do
+  if h < 2#usize
+  then
+    let (a1, v) ←
+      if count > 15#u32
+      then ok (a, 0#u128)
+      else
+        do
+        let i ← x86_64.avx2.lane128 a h
+        let i1 ← 8#u32 * count
+        let v1 ← i <<< i1
+        ok (a, v1)
+    let i ← 4#usize * h
+    let i1 ← lift (UScalar.cast .U32 v)
+    let dst1 ← Array.update dst i i1
+    let i2 ← v >>> 32#i32
+    let i3 ← i + 1#usize
+    let i4 ← lift (UScalar.cast .U32 i2)
+    let dst2 ← Array.update dst1 i3 i4
+    let i5 ← v >>> 64#i32
+    let i6 ← i + 2#usize
+    let i7 ← lift (UScalar.cast .U32 i5)
+    let dst3 ← Array.update dst2 i6 i7
+    let i8 ← v >>> 96#i32
+    let i9 ← i + 3#usize
+    let i10 ← lift (UScalar.cast .U32 i8)
+    let a2 ← Array.update dst3 i9 i10
+    let h1 ← h + 1#usize
+    ok (cont (a1, a2, h1))
+  else ok (done dst)
+
+/-- [p3_arch_shims::x86_64::avx2::_mm256_bslli_epi128]: loop 0:
+    Source: 'src/x86_64/avx2.rs', lines 522:4-529:5
+    Visibility: public -/
+@[rust_loop]
+def x86_64.avx2._mm256_bslli_epi128_loop
+  (a : x86_64.types.M256i) (count : Std.U32) (dst : Array Std.U32 8#usize)
+  (h : Std.Usize) :
+  RustM (Array Std.U32 8#usize)
+  := do
+  loop
+    (fun (a1, dst1, h1) => x86_64.avx2._mm256_bslli_epi128_loop.body count a1
+      dst1 h1)
+    (a, dst, h)
+
+/-- [p3_arch_shims::x86_64::avx2::_mm256_bslli_epi128]:
+    Source: 'src/x86_64/avx2.rs', lines 518:0-531:1
+    Visibility: public -/
+def x86_64.avx2._mm256_bslli_epi128
+  (IMM8 : Std.I32) (a : x86_64.types.M256i) : RustM x86_64.types.M256i := do
+  let count ← x86_64.avx2.imm8 IMM8
+  let dst ← core.array.repeat 8#usize core.U32.Insts.CoreCloneClone 0#u32
+  let dst1 ← x86_64.avx2._mm256_bslli_epi128_loop a count dst 0#usize
+  ok dst1
+
 /-- [p3_arch_shims::x86_64::avx512::lane64]:
     Source: 'src/x86_64/avx512.rs', lines 27:0-29:1 -/
 def x86_64.avx512.lane64
@@ -5062,6 +5194,51 @@ def x86_64.avx512._mm512_castsi512_si256
   let i6 ← Array.index_usize a 6#usize
   let i7 ← Array.index_usize a 7#usize
   ok (Array.make 8#usize [ i, i1, i2, i3, i4, i5, i6, i7 ])
+
+/-- [p3_arch_shims::x86_64::avx512::_mm512_mullo_epi32]: loop body 0:
+    Source: 'src/x86_64/avx512.rs', lines 825:4-828:5
+    Visibility: public -/
+@[rust_loop_body]
+def x86_64.avx512._mm512_mullo_epi32_loop.body
+  (a : x86_64.types.M512i) (b : x86_64.types.M512i)
+  (dst : Array Std.U32 16#usize) (j : Std.Usize) :
+  RustM (ControlFlow (x86_64.types.M512i × x86_64.types.M512i × (Array
+    Std.U32 16#usize) × Std.Usize) (Array Std.U32 16#usize))
+  := do
+  if j < 16#usize
+  then
+    let i ← Array.index_usize a j
+    let i1 ← Array.index_usize b j
+    let i2 ← core.num.U32.wrapping_mul i i1
+    let a1 ← Array.update dst j i2
+    let j1 ← j + 1#usize
+    ok (cont (a, b, a1, j1))
+  else ok (done dst)
+
+/-- [p3_arch_shims::x86_64::avx512::_mm512_mullo_epi32]: loop 0:
+    Source: 'src/x86_64/avx512.rs', lines 825:4-828:5
+    Visibility: public -/
+@[rust_loop]
+def x86_64.avx512._mm512_mullo_epi32_loop
+  (a : x86_64.types.M512i) (b : x86_64.types.M512i)
+  (dst : Array Std.U32 16#usize) (j : Std.Usize) :
+  RustM (Array Std.U32 16#usize)
+  := do
+  loop
+    (fun (a1, b1, dst1, j1) => x86_64.avx512._mm512_mullo_epi32_loop.body a1 b1
+      dst1 j1)
+    (a, b, dst, j)
+
+/-- [p3_arch_shims::x86_64::avx512::_mm512_mullo_epi32]:
+    Source: 'src/x86_64/avx512.rs', lines 822:0-830:1
+    Visibility: public -/
+def x86_64.avx512._mm512_mullo_epi32
+  (a : x86_64.types.M512i) (b : x86_64.types.M512i) :
+  RustM x86_64.types.M512i
+  := do
+  let dst ← core.array.repeat 16#usize core.U32.Insts.CoreCloneClone 0#u32
+  let dst1 ← x86_64.avx512._mm512_mullo_epi32_loop a b dst 0#usize
+  ok dst1
 
 /-- [p3_arch_shims::x86_64::types::{impl core::clone::Clone for p3_arch_shims::x86_64::types::M256i}::clone]:
     Source: 'src/x86_64/types.rs', lines 14:9-14:14

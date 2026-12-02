@@ -1,0 +1,14 @@
+# Mutation of: _mm256_mullo_epi32
+# Breaks:      it keeps the high 32 bits of each product, not the low.
+#
+--- a/src/x86_64/avx2.rs
++++ b/src/x86_64/avx2.rs
+@@ -494,7 +494,7 @@
+     let mut dst = [0u32; 8];
+     let mut j = 0;
+     while j < 8 {
+-        dst[j] = a.0[j].wrapping_mul(b.0[j]);
++        dst[j] = (((a.0[j] as u64) * (b.0[j] as u64)) >> 32) as u32;
+         j += 1;
+     }
+     __m256i(dst)
