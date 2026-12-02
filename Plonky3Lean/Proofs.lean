@@ -104,6 +104,7 @@ public import Plonky3Lean.Proofs.Field.BabyBear.Arith
 public import Plonky3Lean.Proofs.Field.BabyBear.Avx2
 public import Plonky3Lean.Proofs.Field.BabyBear.Avx512
 public import Plonky3Lean.Proofs.Field.BabyBear.Constants
+public import Plonky3Lean.Proofs.Field.BabyBear.DotSum
 public import Plonky3Lean.Proofs.Field.BabyBear.Element
 public import Plonky3Lean.Proofs.Field.BabyBear.Extension
 public import Plonky3Lean.Proofs.Field.BabyBear.Generic
@@ -196,12 +197,14 @@ public import Plonky3Lean.Proofs.Field.Neon.Packing
 public import Plonky3Lean.Proofs.Field.Neon.ToField
 public import Plonky3Lean.Proofs.Field.Monty31.Arith
 public import Plonky3Lean.Proofs.Field.Monty31.Convert
+public import Plonky3Lean.Proofs.Field.Monty31.DotProduct
 public import Plonky3Lean.Proofs.Field.Monty31.Element
 public import Plonky3Lean.Proofs.Field.Monty31.Findings
 public import Plonky3Lean.Proofs.Field.Monty31.Inverse
 public import Plonky3Lean.Proofs.Field.Monty31.PowersOfTwo
 public import Plonky3Lean.Proofs.Field.Monty31.QuotientMap
 public import Plonky3Lean.Proofs.Field.Monty31.Reduce
+public import Plonky3Lean.Proofs.Field.Monty31.Sum
 public import Plonky3Lean.Proofs.Field.Monty31.Utils
 public import Plonky3Lean.Proofs.Util.GcdInversion
 public import Plonky3Lean.Proofs.MerkleTree.Basic

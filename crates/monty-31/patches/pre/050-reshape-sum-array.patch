@@ -1,0 +1,168 @@
+# Patch:        050-reshape-sum-array
+# Phase:        pre
+# Target:       baby-bear/tests/monty_31_pre_patch_050.rs, monty-31/src/hax_reshaped.rs, monty-31/src/hax_roots.rs, monty-31/src/lib.rs, monty-31/src/monty_31.rs
+# Hunks:        5
+# Class:        equiv-rewrite
+# Gap:          docs/extractor-issues.md 30 and 4: the last arm of
+#               `sum_array` is `input.iter().copied().sum()`, and aeneas stops
+#               on the iterator adapters it reaches; and nothing rooted
+#               `sum_array`, so aeneas did not emit it.
+# Cost:         none in the behaviour of a normal build: only the selection
+#               of the arm is behind cfg(hax_backend_lean). A normal build
+#               gains one public module, `p3_monty_31::hax_reshaped`, hidden
+#               from the documentation, with the reshaped body in it. In the
+#               extracted variant the last arm of `sum_array` (N >= 8) calls
+#               that body, which a differential test equates with the
+#               original.
+# Upstreamable: no: the original is the clearer code; an extractor model of
+#               slice iterators and `Sum` makes the patch unnecessary.
+# Drop when:    the extractor translates `iter().copied().sum()` over a slice
+#               of `MontyField31`.
+# Test:         test p3-baby-bear --test monty_31_pre_patch_050
+# Mutation:     the reshaped sum leaves out the first element, so it disagrees
+#               with the original whenever that element is not zero.
+#
+# The original arm sums through `Sum for MontyField31`, whose body is
+# `iter.map(|x| x.value as u64).sum::<u64>()` reduced once modulo `PRIME`.
+# The reshaped body, `hax_reshaped::sum_slice`, adds the same `u64`s in the
+# same order with an indexed loop and reduces once; it inlines `Sum::sum`'s
+# body, because that function takes any iterator and so has no indexed form.
+# Only the arm for N >= 8 is redirected. The arms for N <= 7 and the
+# `assert_eq!` are the shipped code, and are extracted as written.
+#
+# `hax_roots::sum_array` calls the method and nothing else, so that it is a
+# root (as the wrappers of patch 010).
+#
+# The reshaped body is public, in a `#[doc(hidden)]` module, because its
+# differential test cannot live in this crate: the original is a method of
+# `PrimeCharacteristicRing for MontyField31<FP>`, and p3-monty-31 has no
+# `FieldParameters` to call it with. A test-only instance would need the
+# packed parameter constants, which are built with `transmute`. The test is
+# therefore in p3-baby-bear, with BabyBear's parameters, and compares the two
+# bodies at lengths on both sides of 8, on edge values and property-based.
+#
+# Tested:     test-pre-patches.py: 6715 of 6769 upstream tests pass as
+#             shipped, 6715 with the pre-patches; 0 divergences from this patch.
+#
+diff --git a/baby-bear/tests/monty_31_pre_patch_050.rs b/baby-bear/tests/monty_31_pre_patch_050.rs
+new file mode 100644
+index 00000000..dbc927dd
+--- /dev/null
++++ b/baby-bear/tests/monty_31_pre_patch_050.rs
+@@ -0,0 +1,50 @@
++//! PATCHED: added by Plonky3-lean pre-patch monty-31/050 (`reshape-sum-array`).
++//!
++//! In the extracted variant the last arm of `MontyField31::sum_array` calls
++//! `p3_monty_31::hax_reshaped::sum_slice`. Here, in a normal build, `sum_array` runs its
++//! shipped body, and the reshaped one must return the same element on every input.
++
++use p3_baby_bear::BabyBear;
++use p3_field::PrimeCharacteristicRing;
++use p3_monty_31::hax_reshaped::sum_slice;
++use proptest::prelude::*;
++
++const P: u32 = 0x78000001;
++
++fn check<const N: usize>(values: &[u32]) {
++    let input: [BabyBear; N] = core::array::from_fn(|i| BabyBear::new(values[i % values.len()]));
++    assert_eq!(sum_slice(&input), BabyBear::sum_array::<N>(&input), "N = {N}");
++}
++
++macro_rules! each_n {
++    ($values:expr) => {{
++        let values: &[u32] = $values;
++        // Below 8, `sum_array` adds pairwise; from 8 up it is the arm the patch reshapes.
++        check::<0>(values);
++        check::<1>(values);
++        check::<4>(values);
++        check::<7>(values);
++        check::<8>(values);
++        check::<9>(values);
++        check::<15>(values);
++        check::<16>(values);
++        check::<17>(values);
++        check::<64>(values);
++        check::<257>(values);
++    }};
++}
++
++#[test]
++fn reshaped_sum_matches_on_edge_inputs() {
++    each_n!(&[0]);
++    each_n!(&[1]);
++    each_n!(&[P - 1]);
++    each_n!(&[P - 1, 0, 1, P - 2]);
++}
++
++proptest! {
++    #[test]
++    fn reshaped_sum_matches(values in prop::collection::vec(0..P, 1..40)) {
++        each_n!(&values);
++    }
++}
+diff --git a/monty-31/src/hax_reshaped.rs b/monty-31/src/hax_reshaped.rs
+new file mode 100644
+index 00000000..ef59cfe7
+--- /dev/null
++++ b/monty-31/src/hax_reshaped.rs
+@@ -0,0 +1,20 @@
++//! PATCHED: bodies of `MontyField31` methods in a shape hax's Lean backend translates.
++//!
++//! The extractor has no model of the slice and iterator adapters the originals use.
++//! Plonky3-lean, docs/extractor-issues.md, 14.
++//!
++//! The module is public, and hidden from the documentation, only so that the differential
++//! tests in `baby-bear/tests/` can call these bodies beside the originals: a test inside this
++//! crate has no `FieldParameters` to call the originals with.
++
++use crate::{MontyField31, MontyParameters};
++
++/// The sum of a slice: what the last arm of `MontyField31::sum_array` computes through
++/// `Sum::sum`, which adds the Montgomery forms in a `u64` and reduces once.
++pub fn sum_slice<MP: MontyParameters>(input: &[MontyField31<MP>]) -> MontyField31<MP> {
++    let mut sum = 0u64;
++    for i in 0..input.len() {
++        sum += input[i].value as u64;
++    }
++    MontyField31::new_monty((sum % MP::PRIME as u64) as u32)
++}
+diff --git a/monty-31/src/hax_roots.rs b/monty-31/src/hax_roots.rs
+index e1048c4a..06f3178f 100644
+--- a/monty-31/src/hax_roots.rs
++++ b/monty-31/src/hax_roots.rs
+@@ -96,3 +96,7 @@ pub fn from_i128<FP: FieldParameters>(int: i128) -> MontyField31<FP> {
+ pub fn from_canonical_checked_i128<FP: FieldParameters>(int: i128) -> Option<MontyField31<FP>> {
+     <MontyField31<FP> as QuotientMap<i128>>::from_canonical_checked(int)
+ }
++
++pub fn sum_array<FP: FieldParameters, const N: usize>(input: &[MontyField31<FP>]) -> MontyField31<FP> {
++    MontyField31::<FP>::sum_array::<N>(input)
++}
+diff --git a/monty-31/src/lib.rs b/monty-31/src/lib.rs
+index ef49c4a0..68f4965a 100644
+--- a/monty-31/src/lib.rs
++++ b/monty-31/src/lib.rs
+@@ -52,3 +52,7 @@ mod no_packing;
+     all(target_arch = "x86_64", target_feature = "avx2",),
+ )))]
+ pub use no_packing::*;
++
++// PATCHED: bodies reshaped for hax's Lean backend, and compiled in every build.
++#[doc(hidden)]
++pub mod hax_reshaped;
+diff --git a/monty-31/src/monty_31.rs b/monty-31/src/monty_31.rs
+index 8adb879a..98d8d64e 100644
+--- a/monty-31/src/monty_31.rs
++++ b/monty-31/src/monty_31.rs
+@@ -285,7 +285,11 @@ impl<FP: FieldParameters> PrimeCharacteristicRing for MontyField31<FP> {
+             5 => Self::sum_array::<4>(&input[..4]) + Self::sum_array::<1>(&input[4..]),
+             6 => Self::sum_array::<4>(&input[..4]) + Self::sum_array::<2>(&input[4..]),
+             7 => Self::sum_array::<4>(&input[..4]) + Self::sum_array::<3>(&input[4..]),
++            #[cfg(not(hax_backend_lean))] // PATCHED
+             _ => input.iter().copied().sum(),
++            // PATCHED: the extracted variant takes the same sum, reshaped for the extractor.
++            #[cfg(hax_backend_lean)]
++            _ => crate::hax_reshaped::sum_slice(input),
+         }
+     }
+ 

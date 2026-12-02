@@ -98,7 +98,7 @@ def utils.to_monty
   ok (UScalar.cast .U32 i5)
 
 /-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<MP>[TraitClause0]}::new]:
-    Source: 'monty-31/src/monty_31.rs', lines 51:4-65:5
+    Source: 'monty-31/src/monty_31.rs', lines 54:4-68:5
     Visibility: public -/
 def monty_31.MontyField31.new
   {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
@@ -193,6 +193,229 @@ def data_traits.TwoAdicData.ODD_FACTOR.default {Self : Type _}
   let i2 ← i >>> i1
   ok (UScalar.hcast .I32 i2)
 
+/-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<MP>[TraitClause0]}::new_monty]:
+    Source: 'monty-31/src/monty_31.rs', lines 74:4-79:5 -/
+def monty_31.MontyField31.new_monty
+  {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
+  MP) (value : Std.U32) :
+  RustM (monty_31.MontyField31 MP)
+  := do
+  ok { value, _phantom := () }
+
+/-- [p3_monty_31::hax_reshaped::sum_slice]: loop body 0:
+    Source: 'monty-31/src/hax_reshaped.rs', lines 17:4-19:5
+    Visibility: public -/
+@[rust_loop_body]
+def hax_reshaped.sum_slice_loop.body
+  {MP : Type _} (input : Slice (monty_31.MontyField31 MP))
+  (iter : core.ops.range.Range Std.Usize) (sum : Std.U64) :
+  RustM (ControlFlow ((core.ops.range.Range Std.Usize) × Std.U64) Std.U64)
+  := do
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None => ok (done sum)
+  | core.option.Option.Some i =>
+    let mf ← Slice.index_usize input i
+    let i1 ← lift (UScalar.cast .U64 mf.value)
+    let sum1 ← sum + i1
+    ok (cont (iter1, sum1))
+
+/-- [p3_monty_31::hax_reshaped::sum_slice]: loop 0:
+    Source: 'monty-31/src/hax_reshaped.rs', lines 17:4-19:5
+    Visibility: public -/
+@[rust_loop]
+def hax_reshaped.sum_slice_loop
+  {MP : Type _} (iter : core.ops.range.Range Std.Usize)
+  (input : Slice (monty_31.MontyField31 MP)) (sum : Std.U64) :
+  RustM Std.U64
+  := do
+  loop
+    (fun (iter1, sum1) => hax_reshaped.sum_slice_loop.body input iter1 sum1)
+    (iter, sum)
+
+/-- [p3_monty_31::hax_reshaped::sum_slice]:
+    Source: 'monty-31/src/hax_reshaped.rs', lines 15:0-21:1
+    Visibility: public -/
+def hax_reshaped.sum_slice
+  {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
+  MP) (input : Slice (monty_31.MontyField31 MP)) :
+  RustM (monty_31.MontyField31 MP)
+  := do
+  let i ← core.slice.Slice.len input
+  let sum ←
+    hax_reshaped.sum_slice_loop { start := 0#usize, «end» := i } input 0#u64
+  let i1 ← data_traitsMontyParametersInst.PRIME
+  let i2 ← lift (UScalar.cast .U64 i1)
+  let i3 ← sum % i2
+  let i4 ← lift (UScalar.cast .U32 i3)
+  monty_31.MontyField31.new_monty data_traitsMontyParametersInst i4
+
+/-- [p3_monty_31::utils::large_monty_reduce]:
+    Source: 'monty-31/src/utils.rs', lines 134:0-158:1 -/
+def utils.large_monty_reduce
+  {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
+  MP) (x : Std.U64) :
+  RustM Std.U32
+  := do
+  let i ← data_traitsMontyParametersInst.MONTY_MU
+  let i1 ← lift (UScalar.cast .U64 i)
+  let i2 ← core.num.U64.wrapping_mul x i1
+  let i3 ← data_traitsMontyParametersInst.MONTY_MASK
+  let i4 ← lift (UScalar.cast .U64 i3)
+  let t ← lift (i2 &&& i4)
+  let i5 ← data_traitsMontyParametersInst.PRIME
+  let i6 ← lift (UScalar.cast .U64 i5)
+  let u ← t * i6
+  let i7 ← lift (UScalar.cast .U64 i5)
+  let i8 ← data_traitsMontyParametersInst.MONTY_BITS
+  let i9 ← i7 <<< i8
+  let (x_prime, over) ← core.num.U64.overflowing_sub x i9
+  let x_corr ← if over
+                 then ok x
+                 else ok x_prime
+  let (x_sub_u, over1) ← core.num.U64.overflowing_sub x_corr u
+  let i10 ← x_sub_u >>> i8
+  let x_sub_u_hi ← lift (UScalar.cast .U32 i10)
+  let corr ← if over1
+               then ok i5
+               else ok 0#u32
+  core.num.U32.wrapping_add x_sub_u_hi corr
+
+/-- [p3_monty_31::utils::add]:
+    Source: 'monty-31/src/utils.rs', lines 63:0-70:1 -/
+def utils.add
+  {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
+  MP) (lhs : Std.U32) (rhs : Std.U32) :
+  RustM Std.U32
+  := do
+  let sum ← lhs + rhs
+  let i ← data_traitsMontyParametersInst.PRIME
+  let (corr_sum, over) ← core.num.U32.overflowing_sub sum i
+  if over
+  then ok sum
+  else ok corr_sum
+
+/-- [p3_monty_31::utils::monty_reduce_u128]:
+    Source: 'monty-31/src/utils.rs', lines 168:0-222:1 -/
+def utils.monty_reduce_u128
+  {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
+  MP) (x : Std.U128) :
+  RustM Std.U32
+  := do
+  let i ← data_traitsMontyParametersInst.MONTY_BITS
+  massert (i = 32#u32)
+  let i1 ← 1#u128 <<< 96#i32
+  massert (x < i1)
+  let lo ← lift (UScalar.cast .U64 x)
+  let i2 ← x >>> 64#i32
+  let hi ← lift (UScalar.cast .U32 i2)
+  let i3 ← data_traitsMontyParametersInst.PRIME
+  let i4 ← lift (UScalar.cast .U64 i3)
+  let i5 ← i4 <<< i
+  let two_rp ← i5 <<< 1#i32
+  let lo_reduced ← if lo >= two_rp
+                     then lo - two_rp
+                     else ok lo
+  let r ← utils.large_monty_reduce data_traitsMontyParametersInst lo_reduced
+  let hi_r_mod_p ← utils.to_monty data_traitsMontyParametersInst hi
+  utils.add data_traitsMontyParametersInst hi_r_mod_p r
+
+/-- [p3_monty_31::hax_reshaped::dot_product_chunked]: loop body 1:
+    Source: 'monty-31/src/hax_reshaped.rs', lines 36:8-38:9
+    Visibility: public -/
+@[rust_loop_body]
+def hax_reshaped.dot_product_chunked_loop0_loop0.body
+  {MP : Type _} (lhs : Slice (monty_31.MontyField31 MP))
+  (rhs : Slice (monty_31.MontyField31 MP))
+  (iter : core.ops.range.Range Std.Usize) (u64_prod_sum : Std.U64) :
+  RustM (ControlFlow ((core.ops.range.Range Std.Usize) × Std.U64) Std.U64)
+  := do
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None => ok (done u64_prod_sum)
+  | core.option.Option.Some i =>
+    let mf ← Slice.index_usize lhs i
+    let i1 ← lift (UScalar.cast .U64 mf.value)
+    let mf1 ← Slice.index_usize rhs i
+    let i2 ← lift (UScalar.cast .U64 mf1.value)
+    let i3 ← i1 * i2
+    let u64_prod_sum1 ← u64_prod_sum + i3
+    ok (cont (iter1, u64_prod_sum1))
+
+/-- [p3_monty_31::hax_reshaped::dot_product_chunked]: loop 1:
+    Source: 'monty-31/src/hax_reshaped.rs', lines 36:8-38:9
+    Visibility: public -/
+@[rust_loop]
+def hax_reshaped.dot_product_chunked_loop0_loop0
+  {MP : Type _} (iter : core.ops.range.Range Std.Usize)
+  (lhs : Slice (monty_31.MontyField31 MP))
+  (rhs : Slice (monty_31.MontyField31 MP)) (u64_prod_sum : Std.U64) :
+  RustM Std.U64
+  := do
+  loop
+    (fun (iter1, u64_prod_sum1) =>
+      hax_reshaped.dot_product_chunked_loop0_loop0.body lhs rhs iter1
+      u64_prod_sum1)
+    (iter, u64_prod_sum)
+
+/-- [p3_monty_31::hax_reshaped::dot_product_chunked]: loop body 0:
+    Source: 'monty-31/src/hax_reshaped.rs', lines 33:4-41:5
+    Visibility: public -/
+@[rust_loop_body]
+def hax_reshaped.dot_product_chunked_loop0.body
+  {MP : Type _} (lhs : Slice (monty_31.MontyField31 MP))
+  (rhs : Slice (monty_31.MontyField31 MP)) (n : Std.Usize)
+  (acc_u128 : Std.U128) (start : Std.Usize) :
+  RustM (ControlFlow (Std.U128 × Std.Usize) Std.U128)
+  := do
+  if start < n
+  then
+    let i ← n - start
+    let «end» ← if i < 4#usize
+                    then ok n
+                    else start + 4#usize
+    let u64_prod_sum ←
+      hax_reshaped.dot_product_chunked_loop0_loop0 { start, «end» } lhs rhs
+        0#u64
+    let i1 ← lift (UScalar.cast .U128 u64_prod_sum)
+    let acc_u1281 ← acc_u128 + i1
+    ok (cont (acc_u1281, «end»))
+  else ok (done acc_u128)
+
+/-- [p3_monty_31::hax_reshaped::dot_product_chunked]: loop 0:
+    Source: 'monty-31/src/hax_reshaped.rs', lines 33:4-41:5
+    Visibility: public -/
+@[rust_loop]
+def hax_reshaped.dot_product_chunked_loop0
+  {MP : Type _} (lhs : Slice (monty_31.MontyField31 MP))
+  (rhs : Slice (monty_31.MontyField31 MP)) (n : Std.Usize)
+  (acc_u128 : Std.U128) (start : Std.Usize) :
+  RustM Std.U128
+  := do
+  loop
+    (fun (acc_u1281, start1) => hax_reshaped.dot_product_chunked_loop0.body lhs
+      rhs n acc_u1281 start1)
+    (acc_u128, start)
+
+/-- [p3_monty_31::hax_reshaped::dot_product_chunked]:
+    Source: 'monty-31/src/hax_reshaped.rs', lines 26:0-43:1
+    Visibility: public -/
+def hax_reshaped.dot_product_chunked
+  {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
+  MP) (lhs : Slice (monty_31.MontyField31 MP))
+  (rhs : Slice (monty_31.MontyField31 MP)) :
+  RustM (monty_31.MontyField31 MP)
+  := do
+  let n ← core.slice.Slice.len lhs
+  let acc_u128 ←
+    hax_reshaped.dot_product_chunked_loop0 lhs rhs n 0#u128 0#usize
+  let i ← utils.monty_reduce_u128 data_traitsMontyParametersInst acc_u128
+  monty_31.MontyField31.new_monty data_traitsMontyParametersInst i
+
 /-- [p3_monty_31::utils::halve_u32]:
     Source: 'monty-31/src/utils.rs', lines 92:0-97:1 -/
 def utils.halve_u32
@@ -208,17 +431,8 @@ def utils.halve_u32
   then ok shr
   else ok shr_corr
 
-/-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<MP>[TraitClause0]}::new_monty]:
-    Source: 'monty-31/src/monty_31.rs', lines 71:4-76:5 -/
-def monty_31.MontyField31.new_monty
-  {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
-  MP) (value : Std.U32) :
-  RustM (monty_31.MontyField31 MP)
-  := do
-  ok { value, _phantom := () }
-
 /-- [p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing for p3_monty_31::monty_31::MontyField31<FP>}::halve]:
-    Source: 'monty-31/src/monty_31.rs', lines 225:4-227:5
+    Source: 'monty-31/src/monty_31.rs', lines 228:4-230:5
     Visibility: public -/
 def monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.halve
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -277,7 +491,7 @@ def utils.from_monty
   utils.monty_reduce data_traitsMontyParametersInst i
 
 /-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<MP>[TraitClause0]}::to_u32]:
-    Source: 'monty-31/src/monty_31.rs', lines 80:4-82:5 -/
+    Source: 'monty-31/src/monty_31.rs', lines 83:4-85:5 -/
 def monty_31.MontyField31.to_u32
   {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
   MP) (elem : monty_31.MontyField31 MP) :
@@ -286,7 +500,7 @@ def monty_31.MontyField31.to_u32
   utils.from_monty data_traitsMontyParametersInst elem.value
 
 /-- [p3_monty_31::monty_31::{impl p3_field::field::PrimeField32 for p3_monty_31::monty_31::MontyField31<FP>}::as_canonical_u32]:
-    Source: 'monty-31/src/monty_31.rs', lines 697:4-699:5
+    Source: 'monty-31/src/monty_31.rs', lines 708:4-710:5
     Visibility: public -/
 def monty_31.MontyField31.Insts.P3_fieldFieldPrimeField32.as_canonical_u32
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -309,7 +523,7 @@ def hax_roots.as_canonical_u32
     data_traitsFieldParametersInst x
 
 /-- [p3_monty_31::monty_31::{impl p3_field::field::PrimeField64 for p3_monty_31::monty_31::MontyField31<FP>}::as_canonical_u64]:
-    Source: 'monty-31/src/monty_31.rs', lines 681:4-683:5
+    Source: 'monty-31/src/monty_31.rs', lines 692:4-694:5
     Visibility: public -/
 def monty_31.MontyField31.Insts.P3_fieldFieldPrimeField64.as_canonical_u64
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -333,7 +547,7 @@ def hax_roots.as_canonical_u64
     data_traitsFieldParametersInst x
 
 /-- [p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing for p3_monty_31::monty_31::MontyField31<FP>}::ONE]
-    Source: 'monty-31/src/monty_31.rs', lines 215:4-215:36
+    Source: 'monty-31/src/monty_31.rs', lines 218:4-218:36
     Visibility: public -/
 @[global_simps, irreducible]
 def monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.ONE {FP :
@@ -353,7 +567,7 @@ def hax_roots.one
     data_traitsFieldParametersInst
 
 /-- [p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing for p3_monty_31::monty_31::MontyField31<FP>}::TWO]
-    Source: 'monty-31/src/monty_31.rs', lines 216:4-216:36
+    Source: 'monty-31/src/monty_31.rs', lines 219:4-219:36
     Visibility: public -/
 @[global_simps, irreducible]
 def monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.TWO {FP :
@@ -373,7 +587,7 @@ def hax_roots.two
     data_traitsFieldParametersInst
 
 /-- [p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing for p3_monty_31::monty_31::MontyField31<FP>}::NEG_ONE]
-    Source: 'monty-31/src/monty_31.rs', lines 217:4-217:44
+    Source: 'monty-31/src/monty_31.rs', lines 220:4-220:44
     Visibility: public -/
 @[global_simps, irreducible]
 def monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.NEG_ONE
@@ -393,7 +607,7 @@ def hax_roots.neg_one
     data_traitsFieldParametersInst
 
 /-- [p3_monty_31::monty_31::{impl p3_field::field::Field for p3_monty_31::monty_31::MontyField31<FP>}::GENERATOR]
-    Source: 'monty-31/src/monty_31.rs', lines 454:4-454:42
+    Source: 'monty-31/src/monty_31.rs', lines 465:4-465:42
     Visibility: public -/
 @[global_simps, irreducible]
 def monty_31.MontyField31.Insts.P3_fieldFieldField.GENERATOR {FP : Type _}
@@ -413,7 +627,7 @@ def hax_roots.generator
     data_traitsFieldParametersInst
 
 /-- [p3_monty_31::monty_31::{impl p3_field::field::PrimeField32 for p3_monty_31::monty_31::MontyField31<FP>}::ORDER_U32]
-    Source: 'monty-31/src/monty_31.rs', lines 694:4-694:37
+    Source: 'monty-31/src/monty_31.rs', lines 705:4-705:37
     Visibility: public -/
 @[global_simps, irreducible]
 def monty_31.MontyField31.Insts.P3_fieldFieldPrimeField32.ORDER_U32 {FP :
@@ -433,7 +647,7 @@ def hax_roots.order_u32
     data_traitsFieldParametersInst
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u32> for p3_monty_31::monty_31::MontyField31<FP>}::from_int]:
-    Source: 'monty-31/src/monty_31.rs', lines 521:4-523:5
+    Source: 'monty-31/src/monty_31.rs', lines 532:4-534:5
     Visibility: public -/
 def monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapU32.from_int
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -456,7 +670,7 @@ def hax_roots.from_u32
     data_traitsFieldParametersInst int
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}::call_once]:
-    Source: 'monty-31/src/monty_31.rs', lines 530:31-530:48 -/
+    Source: 'monty-31/src/monty_31.rs', lines 541:31-541:48 -/
 def
   monty_31.QuotientMapMontyField31U32.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31.call_once
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -470,7 +684,7 @@ def
     c
 
 /-- Trait implementation: [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}]
-    Source: 'monty-31/src/monty_31.rs', lines 530:31-530:48 -/
+    Source: 'monty-31/src/monty_31.rs', lines 541:31-541:48 -/
 @[reducible]
 def
   monty_31.QuotientMapMontyField31U32.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31
@@ -484,7 +698,7 @@ def
 }
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked]:
-    Source: 'monty-31/src/monty_31.rs', lines 529:4-531:5
+    Source: 'monty-31/src/monty_31.rs', lines 540:4-542:5
     Visibility: public -/
 def
   monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapU32.from_canonical_checked
@@ -528,7 +742,7 @@ def utils.to_monty_signed
   else core.num.U32.wrapping_add_signed i3 red
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i32> for p3_monty_31::monty_31::MontyField31<FP>}::from_int]:
-    Source: 'monty-31/src/monty_31.rs', lines 546:4-548:5
+    Source: 'monty-31/src/monty_31.rs', lines 557:4-559:5
     Visibility: public -/
 def monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapI32.from_int
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -555,7 +769,7 @@ def hax_roots.from_i32
     data_traitsFieldParametersInst int
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}::call_once]:
-    Source: 'monty-31/src/monty_31.rs', lines 557:35-557:81 -/
+    Source: 'monty-31/src/monty_31.rs', lines 568:35-568:81 -/
 def
   monty_31.QuotientMapMontyField31I32.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31.call_once
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -573,7 +787,7 @@ def
     i
 
 /-- Trait implementation: [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}]
-    Source: 'monty-31/src/monty_31.rs', lines 557:35-557:81 -/
+    Source: 'monty-31/src/monty_31.rs', lines 568:35-568:81 -/
 @[reducible]
 def
   monty_31.QuotientMapMontyField31I32.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31
@@ -587,7 +801,7 @@ def
 }
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked]:
-    Source: 'monty-31/src/monty_31.rs', lines 554:4-561:5
+    Source: 'monty-31/src/monty_31.rs', lines 565:4-572:5
     Visibility: public -/
 def
   monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapI32.from_canonical_checked
@@ -634,7 +848,7 @@ def utils.to_monty_64
   ok (UScalar.cast .U32 i5)
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u64> for p3_monty_31::monty_31::MontyField31<FP>}::from_int]:
-    Source: 'monty-31/src/monty_31.rs', lines 575:4-577:5
+    Source: 'monty-31/src/monty_31.rs', lines 586:4-588:5
     Visibility: public -/
 def monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapU64.from_int
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -661,7 +875,7 @@ def hax_roots.from_u64
     data_traitsFieldParametersInst int
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}::call_once]:
-    Source: 'monty-31/src/monty_31.rs', lines 583:38-583:62 -/
+    Source: 'monty-31/src/monty_31.rs', lines 594:38-594:62 -/
 def
   monty_31.QuotientMapMontyField31U64.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31.call_once
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -676,7 +890,7 @@ def
     i
 
 /-- Trait implementation: [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}]
-    Source: 'monty-31/src/monty_31.rs', lines 583:38-583:62 -/
+    Source: 'monty-31/src/monty_31.rs', lines 594:38-594:62 -/
 @[reducible]
 def
   monty_31.QuotientMapMontyField31U64.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31
@@ -690,7 +904,7 @@ def
 }
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked]:
-    Source: 'monty-31/src/monty_31.rs', lines 582:4-584:5
+    Source: 'monty-31/src/monty_31.rs', lines 593:4-595:5
     Visibility: public -/
 def
   monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapU64.from_canonical_checked
@@ -735,7 +949,7 @@ def utils.to_monty_64_signed
   else core.num.U32.wrapping_add_signed i3 red
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i64> for p3_monty_31::monty_31::MontyField31<FP>}::from_int]:
-    Source: 'monty-31/src/monty_31.rs', lines 597:4-599:5
+    Source: 'monty-31/src/monty_31.rs', lines 608:4-610:5
     Visibility: public -/
 def monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapI64.from_int
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -762,7 +976,7 @@ def hax_roots.from_i64
     data_traitsFieldParametersInst int
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}::call_once]:
-    Source: 'monty-31/src/monty_31.rs', lines 607:35-607:88 -/
+    Source: 'monty-31/src/monty_31.rs', lines 618:35-618:88 -/
 def
   monty_31.QuotientMapMontyField31I64.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31.call_once
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -781,7 +995,7 @@ def
     i1
 
 /-- Trait implementation: [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}]
-    Source: 'monty-31/src/monty_31.rs', lines 607:35-607:88 -/
+    Source: 'monty-31/src/monty_31.rs', lines 618:35-618:88 -/
 @[reducible]
 def
   monty_31.QuotientMapMontyField31I64.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31
@@ -795,7 +1009,7 @@ def
 }
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked]:
-    Source: 'monty-31/src/monty_31.rs', lines 604:4-611:5
+    Source: 'monty-31/src/monty_31.rs', lines 615:4-622:5
     Visibility: public -/
 def
   monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapI64.from_canonical_checked
@@ -827,7 +1041,7 @@ def hax_roots.from_canonical_checked_i64
     data_traitsFieldParametersInst int
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u128> for p3_monty_31::monty_31::MontyField31<FP>}::from_int]:
-    Source: 'monty-31/src/monty_31.rs', lines 624:4-626:5
+    Source: 'monty-31/src/monty_31.rs', lines 635:4-637:5
     Visibility: public -/
 def monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapU128.from_int
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -859,7 +1073,7 @@ def hax_roots.from_u128
     data_traitsFieldParametersInst int
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}::call_once]:
-    Source: 'monty-31/src/monty_31.rs', lines 632:39-632:63 -/
+    Source: 'monty-31/src/monty_31.rs', lines 643:39-643:63 -/
 def
   monty_31.QuotientMapMontyField31U128.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31.call_once
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -874,7 +1088,7 @@ def
     i
 
 /-- Trait implementation: [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}]
-    Source: 'monty-31/src/monty_31.rs', lines 632:39-632:63 -/
+    Source: 'monty-31/src/monty_31.rs', lines 643:39-643:63 -/
 @[reducible]
 def
   monty_31.QuotientMapMontyField31U128.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31
@@ -888,7 +1102,7 @@ def
 }
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked]:
-    Source: 'monty-31/src/monty_31.rs', lines 631:4-633:5
+    Source: 'monty-31/src/monty_31.rs', lines 642:4-644:5
     Visibility: public -/
 def
   monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapU128.from_canonical_checked
@@ -915,7 +1129,7 @@ def hax_roots.from_canonical_checked_u128
     data_traitsFieldParametersInst int
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i128> for p3_monty_31::monty_31::MontyField31<FP>}::from_int]:
-    Source: 'monty-31/src/monty_31.rs', lines 646:4-648:5
+    Source: 'monty-31/src/monty_31.rs', lines 657:4-659:5
     Visibility: public -/
 def monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapI128.from_int
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -947,7 +1161,7 @@ def hax_roots.from_i128
     data_traitsFieldParametersInst int
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}::call_once]:
-    Source: 'monty-31/src/monty_31.rs', lines 656:35-656:88 -/
+    Source: 'monty-31/src/monty_31.rs', lines 667:35-667:88 -/
 def
   monty_31.QuotientMapMontyField31I128.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31.call_once
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -966,7 +1180,7 @@ def
     i1
 
 /-- Trait implementation: [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{impl core::ops::function::FnOnce<(), p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}<'_0, FP>}]
-    Source: 'monty-31/src/monty_31.rs', lines 656:35-656:88 -/
+    Source: 'monty-31/src/monty_31.rs', lines 667:35-667:88 -/
 @[reducible]
 def
   monty_31.QuotientMapMontyField31I128.from_canonical_checked.closure.Insts.CoreOpsFunctionFnOnceTupleMontyField31
@@ -980,7 +1194,7 @@ def
 }
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked]:
-    Source: 'monty-31/src/monty_31.rs', lines 653:4-660:5
+    Source: 'monty-31/src/monty_31.rs', lines 664:4-671:5
     Visibility: public -/
 def
   monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapI128.from_canonical_checked
@@ -1011,8 +1225,494 @@ def hax_roots.from_canonical_checked_i128
   monty_31.MontyField31.Insts.P3_fieldIntegersQuotientMapI128.from_canonical_checked
     data_traitsFieldParametersInst int
 
+/-- [p3_monty_31::monty_31::{impl core::ops::arith::Add<p3_monty_31::monty_31::MontyField31<FP>, p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::MontyField31<FP>}::add]:
+    Source: 'monty-31/src/monty_31.rs', lines 744:4-746:5
+    Visibility: public -/
+def monty_31.MontyField31.Insts.CoreOpsArithAddMontyField31MontyField31.add
+  {FP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
+  FP) (self : monty_31.MontyField31 FP) (rhs : monty_31.MontyField31 FP) :
+  RustM (monty_31.MontyField31 FP)
+  := do
+  let i ← utils.add data_traitsMontyParametersInst self.value rhs.value
+  monty_31.MontyField31.new_monty data_traitsMontyParametersInst i
+
+/-- [p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing for p3_monty_31::monty_31::MontyField31<FP>}::ZERO]
+    Source: 'monty-31/src/monty_31.rs', lines 217:4-217:38
+    Visibility: public -/
+@[global_simps, irreducible]
+def monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.ZERO {FP :
+  Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters FP)
+  : RustM (monty_31.MontyField31 FP) :=
+  data_traitsFieldParametersInst.MONTY_ZERO
+
+/-- [p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing for p3_monty_31::monty_31::MontyField31<FP>}::sum_array]:
+    Source: 'monty-31/src/monty_31.rs', lines 277:4-297:5
+    Visibility: public -/
+def monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.sum_array
+  {FP : Type _} (N : Std.Usize) (data_traitsFieldParametersInst :
+  data_traits.FieldParameters FP) (input : Slice (monty_31.MontyField31 FP)) :
+  RustM (monty_31.MontyField31 FP)
+  := do
+  let right_val ← core.slice.Slice.len input
+  massert (N = right_val)
+  match N.val with
+  | 0 =>
+    monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.ZERO
+      data_traitsFieldParametersInst
+  | 1 => Slice.index_usize input 0#usize
+  | 2 =>
+    let mf ← Slice.index_usize input 0#usize
+    let mf1 ← Slice.index_usize input 1#usize
+    monty_31.MontyField31.Insts.CoreOpsArithAddMontyField31MontyField31.add
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      mf mf1
+  | 3 =>
+    let mf ← Slice.index_usize input 0#usize
+    let mf1 ← Slice.index_usize input 1#usize
+    let mf2 ←
+      monty_31.MontyField31.Insts.CoreOpsArithAddMontyField31MontyField31.add
+        data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+        mf mf1
+    let mf3 ← Slice.index_usize input 2#usize
+    monty_31.MontyField31.Insts.CoreOpsArithAddMontyField31MontyField31.add
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      mf2 mf3
+  | 4 =>
+    let mf ← Slice.index_usize input 0#usize
+    let mf1 ← Slice.index_usize input 1#usize
+    let mf2 ←
+      monty_31.MontyField31.Insts.CoreOpsArithAddMontyField31MontyField31.add
+        data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+        mf mf1
+    let mf3 ← Slice.index_usize input 2#usize
+    let mf4 ← Slice.index_usize input 3#usize
+    let mf5 ←
+      monty_31.MontyField31.Insts.CoreOpsArithAddMontyField31MontyField31.add
+        data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+        mf3 mf4
+    monty_31.MontyField31.Insts.CoreOpsArithAddMontyField31MontyField31.add
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      mf2 mf5
+  | 5 =>
+    let s ←
+      core.Slice.Insts.CoreOpsIndexIndex.index
+        (core.ops.range.RangeToUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
+        (monty_31.MontyField31 FP)) input { «end» := 4#usize }
+    let mf ←
+      monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.sum_array
+        4#usize data_traitsFieldParametersInst s
+    let s1 ←
+      core.Slice.Insts.CoreOpsIndexIndex.index
+        (core.ops.range.RangeFromUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
+        (monty_31.MontyField31 FP)) input { start := 4#usize }
+    let mf1 ←
+      monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.sum_array
+        1#usize data_traitsFieldParametersInst s1
+    monty_31.MontyField31.Insts.CoreOpsArithAddMontyField31MontyField31.add
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      mf mf1
+  | 6 =>
+    let s ←
+      core.Slice.Insts.CoreOpsIndexIndex.index
+        (core.ops.range.RangeToUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
+        (monty_31.MontyField31 FP)) input { «end» := 4#usize }
+    let mf ←
+      monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.sum_array
+        4#usize data_traitsFieldParametersInst s
+    let s1 ←
+      core.Slice.Insts.CoreOpsIndexIndex.index
+        (core.ops.range.RangeFromUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
+        (monty_31.MontyField31 FP)) input { start := 4#usize }
+    let mf1 ←
+      monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.sum_array
+        2#usize data_traitsFieldParametersInst s1
+    monty_31.MontyField31.Insts.CoreOpsArithAddMontyField31MontyField31.add
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      mf mf1
+  | 7 =>
+    let s ←
+      core.Slice.Insts.CoreOpsIndexIndex.index
+        (core.ops.range.RangeToUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
+        (monty_31.MontyField31 FP)) input { «end» := 4#usize }
+    let mf ←
+      monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.sum_array
+        4#usize data_traitsFieldParametersInst s
+    let s1 ←
+      core.Slice.Insts.CoreOpsIndexIndex.index
+        (core.ops.range.RangeFromUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
+        (monty_31.MontyField31 FP)) input { start := 4#usize }
+    let mf1 ←
+      monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.sum_array
+        3#usize data_traitsFieldParametersInst s1
+    monty_31.MontyField31.Insts.CoreOpsArithAddMontyField31MontyField31.add
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      mf mf1
+  | _ =>
+    hax_reshaped.sum_slice
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      input
+partial_fixpoint
+
+/-- [p3_monty_31::hax_roots::sum_array]:
+    Source: 'monty-31/src/hax_roots.rs', lines 100:0-102:1
+    Visibility: public -/
+def hax_roots.sum_array
+  {FP : Type _} (N : Std.Usize) (data_traitsFieldParametersInst :
+  data_traits.FieldParameters FP) (input : Slice (monty_31.MontyField31 FP)) :
+  RustM (monty_31.MontyField31 FP)
+  := do
+  monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.sum_array N
+    data_traitsFieldParametersInst input
+
+/-- [p3_monty_31::monty_31::{impl core::ops::arith::Mul<p3_monty_31::monty_31::MontyField31<FP>, p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::MontyField31<FP>}::mul]:
+    Source: 'monty-31/src/monty_31.rs', lines 771:4-774:5
+    Visibility: public -/
+def monty_31.MontyField31.Insts.CoreOpsArithMulMontyField31MontyField31.mul
+  {FP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
+  FP) (self : monty_31.MontyField31 FP) (rhs : monty_31.MontyField31 FP) :
+  RustM (monty_31.MontyField31 FP)
+  := do
+  let i ← lift (UScalar.cast .U64 self.value)
+  let i1 ← lift (UScalar.cast .U64 rhs.value)
+  let long_prod ← i * i1
+  let i2 ← utils.monty_reduce data_traitsMontyParametersInst long_prod
+  monty_31.MontyField31.new_monty data_traitsMontyParametersInst i2
+
+/-- [p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing for p3_monty_31::monty_31::MontyField31<FP>}::dot_product]:
+    Source: 'monty-31/src/monty_31.rs', lines 300:4-423:5
+    Visibility: public -/
+def
+  monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.dot_product
+  {FP : Type _} {N : Std.Usize} (data_traitsFieldParametersInst :
+  data_traits.FieldParameters FP) (lhs : Array (monty_31.MontyField31 FP) N)
+  (rhs : Array (monty_31.MontyField31 FP) N) :
+  RustM (monty_31.MontyField31 FP)
+  := do
+  let i ← lift (UScalar.cast .U64 N)
+  let i1 ← 1#u64 <<< 34#i32
+  massert (i <= i1)
+  let i2 ←
+    data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst.MONTY_BITS
+  massert (i2 = 32#u32)
+  let i3 ←
+    data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst.PRIME
+  let i4 ← lift (UScalar.cast .U64 i3)
+  let i5 ← 1#u64 <<< 31#i32
+  massert (i4 < i5)
+  match N.val with
+  | 0 =>
+    monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.ZERO
+      data_traitsFieldParametersInst
+  | 1 =>
+    let mf ← Array.index_usize lhs 0#usize
+    let mf1 ← Array.index_usize rhs 0#usize
+    monty_31.MontyField31.Insts.CoreOpsArithMulMontyField31MontyField31.mul
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      mf mf1
+  | 2 =>
+    let mf ← Array.index_usize lhs 0#usize
+    let i6 ← lift (UScalar.cast .U64 mf.value)
+    let mf1 ← Array.index_usize rhs 0#usize
+    let i7 ← lift (UScalar.cast .U64 mf1.value)
+    let i8 ← i6 * i7
+    let mf2 ← Array.index_usize lhs 1#usize
+    let i9 ← lift (UScalar.cast .U64 mf2.value)
+    let mf3 ← Array.index_usize rhs 1#usize
+    let i10 ← lift (UScalar.cast .U64 mf3.value)
+    let i11 ← i9 * i10
+    let u64_prod_sum ← i8 + i11
+    let i12 ←
+      utils.monty_reduce
+        data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+        u64_prod_sum
+    monty_31.MontyField31.new_monty
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      i12
+  | 3 =>
+    let mf ← Array.index_usize lhs 0#usize
+    let i6 ← lift (UScalar.cast .U64 mf.value)
+    let mf1 ← Array.index_usize rhs 0#usize
+    let i7 ← lift (UScalar.cast .U64 mf1.value)
+    let i8 ← i6 * i7
+    let mf2 ← Array.index_usize lhs 1#usize
+    let i9 ← lift (UScalar.cast .U64 mf2.value)
+    let mf3 ← Array.index_usize rhs 1#usize
+    let i10 ← lift (UScalar.cast .U64 mf3.value)
+    let i11 ← i9 * i10
+    let i12 ← i8 + i11
+    let mf4 ← Array.index_usize lhs 2#usize
+    let i13 ← lift (UScalar.cast .U64 mf4.value)
+    let mf5 ← Array.index_usize rhs 2#usize
+    let i14 ← lift (UScalar.cast .U64 mf5.value)
+    let i15 ← i13 * i14
+    let u64_prod_sum ← i12 + i15
+    let i16 ←
+      utils.large_monty_reduce
+        data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+        u64_prod_sum
+    monty_31.MontyField31.new_monty
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      i16
+  | 4 =>
+    let mf ← Array.index_usize lhs 0#usize
+    let i6 ← lift (UScalar.cast .U64 mf.value)
+    let mf1 ← Array.index_usize rhs 0#usize
+    let i7 ← lift (UScalar.cast .U64 mf1.value)
+    let i8 ← i6 * i7
+    let mf2 ← Array.index_usize lhs 1#usize
+    let i9 ← lift (UScalar.cast .U64 mf2.value)
+    let mf3 ← Array.index_usize rhs 1#usize
+    let i10 ← lift (UScalar.cast .U64 mf3.value)
+    let i11 ← i9 * i10
+    let i12 ← i8 + i11
+    let mf4 ← Array.index_usize lhs 2#usize
+    let i13 ← lift (UScalar.cast .U64 mf4.value)
+    let mf5 ← Array.index_usize rhs 2#usize
+    let i14 ← lift (UScalar.cast .U64 mf5.value)
+    let i15 ← i13 * i14
+    let i16 ← i12 + i15
+    let mf6 ← Array.index_usize lhs 3#usize
+    let i17 ← lift (UScalar.cast .U64 mf6.value)
+    let mf7 ← Array.index_usize rhs 3#usize
+    let i18 ← lift (UScalar.cast .U64 mf7.value)
+    let i19 ← i17 * i18
+    let u64_prod_sum ← i16 + i19
+    let i20 ←
+      utils.large_monty_reduce
+        data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+        u64_prod_sum
+    monty_31.MontyField31.new_monty
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      i20
+  | 5 =>
+    let mf ← Array.index_usize lhs 0#usize
+    let i6 ← lift (UScalar.cast .U64 mf.value)
+    let mf1 ← Array.index_usize rhs 0#usize
+    let i7 ← lift (UScalar.cast .U64 mf1.value)
+    let i8 ← i6 * i7
+    let mf2 ← Array.index_usize lhs 1#usize
+    let i9 ← lift (UScalar.cast .U64 mf2.value)
+    let mf3 ← Array.index_usize rhs 1#usize
+    let i10 ← lift (UScalar.cast .U64 mf3.value)
+    let i11 ← i9 * i10
+    let i12 ← i8 + i11
+    let mf4 ← Array.index_usize lhs 2#usize
+    let i13 ← lift (UScalar.cast .U64 mf4.value)
+    let mf5 ← Array.index_usize rhs 2#usize
+    let i14 ← lift (UScalar.cast .U64 mf5.value)
+    let i15 ← i13 * i14
+    let i16 ← i12 + i15
+    let mf6 ← Array.index_usize lhs 3#usize
+    let i17 ← lift (UScalar.cast .U64 mf6.value)
+    let mf7 ← Array.index_usize rhs 3#usize
+    let i18 ← lift (UScalar.cast .U64 mf7.value)
+    let i19 ← i17 * i18
+    let head_sum ← i16 + i19
+    let mf8 ← Array.index_usize lhs 4#usize
+    let i20 ← lift (UScalar.cast .U64 mf8.value)
+    let mf9 ← Array.index_usize rhs 4#usize
+    let i21 ← lift (UScalar.cast .U64 mf9.value)
+    let tail_sum ← i20 * i21
+    let i22 ← lift (UScalar.cast .U64 i3)
+    let i23 ← i22 <<< i2
+    let head_sum_corr ← core.num.U64.wrapping_sub head_sum i23
+    let i24 ← core.U64.Insts.CoreCmpOrd.min head_sum head_sum_corr
+    let sum ← i24 + tail_sum
+    let i25 ←
+      utils.large_monty_reduce
+        data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+        sum
+    monty_31.MontyField31.new_monty
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      i25
+  | 6 =>
+    let mf ← Array.index_usize lhs 0#usize
+    let i6 ← lift (UScalar.cast .U64 mf.value)
+    let mf1 ← Array.index_usize rhs 0#usize
+    let i7 ← lift (UScalar.cast .U64 mf1.value)
+    let i8 ← i6 * i7
+    let mf2 ← Array.index_usize lhs 1#usize
+    let i9 ← lift (UScalar.cast .U64 mf2.value)
+    let mf3 ← Array.index_usize rhs 1#usize
+    let i10 ← lift (UScalar.cast .U64 mf3.value)
+    let i11 ← i9 * i10
+    let i12 ← i8 + i11
+    let mf4 ← Array.index_usize lhs 2#usize
+    let i13 ← lift (UScalar.cast .U64 mf4.value)
+    let mf5 ← Array.index_usize rhs 2#usize
+    let i14 ← lift (UScalar.cast .U64 mf5.value)
+    let i15 ← i13 * i14
+    let i16 ← i12 + i15
+    let mf6 ← Array.index_usize lhs 3#usize
+    let i17 ← lift (UScalar.cast .U64 mf6.value)
+    let mf7 ← Array.index_usize rhs 3#usize
+    let i18 ← lift (UScalar.cast .U64 mf7.value)
+    let i19 ← i17 * i18
+    let head_sum ← i16 + i19
+    let mf8 ← Array.index_usize lhs 4#usize
+    let i20 ← lift (UScalar.cast .U64 mf8.value)
+    let mf9 ← Array.index_usize rhs 4#usize
+    let i21 ← lift (UScalar.cast .U64 mf9.value)
+    let i22 ← i20 * i21
+    let mf10 ← Array.index_usize lhs 5#usize
+    let i23 ← lift (UScalar.cast .U64 mf10.value)
+    let mf11 ← Array.index_usize rhs 5#usize
+    let i24 ← lift (UScalar.cast .U64 mf11.value)
+    let i25 ← i23 * i24
+    let tail_sum ← i22 + i25
+    let i26 ← lift (UScalar.cast .U64 i3)
+    let i27 ← i26 <<< i2
+    let head_sum_corr ← core.num.U64.wrapping_sub head_sum i27
+    let i28 ← core.U64.Insts.CoreCmpOrd.min head_sum head_sum_corr
+    let sum ← i28 + tail_sum
+    let i29 ←
+      utils.large_monty_reduce
+        data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+        sum
+    monty_31.MontyField31.new_monty
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      i29
+  | 7 =>
+    let mf ← Array.index_usize lhs 0#usize
+    let i6 ← lift (UScalar.cast .U64 mf.value)
+    let mf1 ← Array.index_usize rhs 0#usize
+    let i7 ← lift (UScalar.cast .U64 mf1.value)
+    let i8 ← i6 * i7
+    let mf2 ← Array.index_usize lhs 1#usize
+    let i9 ← lift (UScalar.cast .U64 mf2.value)
+    let mf3 ← Array.index_usize rhs 1#usize
+    let i10 ← lift (UScalar.cast .U64 mf3.value)
+    let i11 ← i9 * i10
+    let i12 ← i8 + i11
+    let mf4 ← Array.index_usize lhs 2#usize
+    let i13 ← lift (UScalar.cast .U64 mf4.value)
+    let mf5 ← Array.index_usize rhs 2#usize
+    let i14 ← lift (UScalar.cast .U64 mf5.value)
+    let i15 ← i13 * i14
+    let i16 ← i12 + i15
+    let mf6 ← Array.index_usize lhs 3#usize
+    let i17 ← lift (UScalar.cast .U64 mf6.value)
+    let mf7 ← Array.index_usize rhs 3#usize
+    let i18 ← lift (UScalar.cast .U64 mf7.value)
+    let i19 ← i17 * i18
+    let head_sum ← i16 + i19
+    let mf8 ← Array.index_usize lhs 4#usize
+    let i20 ← lift (UScalar.cast .U64 mf8.value)
+    let mf9 ← Array.index_usize rhs 4#usize
+    let i21 ← lift (UScalar.cast .U64 mf9.value)
+    let i22 ← i20 * i21
+    let mf10 ← Array.index_usize lhs 5#usize
+    let i23 ← lift (UScalar.cast .U64 mf10.value)
+    let mf11 ← Array.index_usize rhs 5#usize
+    let i24 ← lift (UScalar.cast .U64 mf11.value)
+    let i25 ← i23 * i24
+    let i26 ← i22 + i25
+    let mf12 ← Array.index_usize lhs 6#usize
+    let i27 ← lift (UScalar.cast .U64 mf12.value)
+    let mf13 ← Array.index_usize rhs 6#usize
+    let i28 ← lift (UScalar.cast .U64 mf13.value)
+    let i29 ← i27 * i28
+    let tail_sum ← i26 + i29
+    let i30 ← lift (UScalar.cast .U64 i3)
+    let i31 ← i30 <<< i2
+    let head_sum_corr ← core.num.U64.wrapping_sub head_sum i31
+    let i32 ← lift (UScalar.cast .U64 i3)
+    let i33 ← i32 <<< i2
+    let tail_sum_corr ← core.num.U64.wrapping_sub tail_sum i33
+    let i34 ← core.U64.Insts.CoreCmpOrd.min head_sum head_sum_corr
+    let i35 ← core.U64.Insts.CoreCmpOrd.min tail_sum tail_sum_corr
+    let sum ← i34 + i35
+    let i36 ←
+      utils.large_monty_reduce
+        data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+        sum
+    monty_31.MontyField31.new_monty
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      i36
+  | 8 =>
+    let mf ← Array.index_usize lhs 0#usize
+    let i6 ← lift (UScalar.cast .U64 mf.value)
+    let mf1 ← Array.index_usize rhs 0#usize
+    let i7 ← lift (UScalar.cast .U64 mf1.value)
+    let i8 ← i6 * i7
+    let mf2 ← Array.index_usize lhs 1#usize
+    let i9 ← lift (UScalar.cast .U64 mf2.value)
+    let mf3 ← Array.index_usize rhs 1#usize
+    let i10 ← lift (UScalar.cast .U64 mf3.value)
+    let i11 ← i9 * i10
+    let i12 ← i8 + i11
+    let mf4 ← Array.index_usize lhs 2#usize
+    let i13 ← lift (UScalar.cast .U64 mf4.value)
+    let mf5 ← Array.index_usize rhs 2#usize
+    let i14 ← lift (UScalar.cast .U64 mf5.value)
+    let i15 ← i13 * i14
+    let i16 ← i12 + i15
+    let mf6 ← Array.index_usize lhs 3#usize
+    let i17 ← lift (UScalar.cast .U64 mf6.value)
+    let mf7 ← Array.index_usize rhs 3#usize
+    let i18 ← lift (UScalar.cast .U64 mf7.value)
+    let i19 ← i17 * i18
+    let head_sum ← i16 + i19
+    let mf8 ← Array.index_usize lhs 4#usize
+    let i20 ← lift (UScalar.cast .U64 mf8.value)
+    let mf9 ← Array.index_usize rhs 4#usize
+    let i21 ← lift (UScalar.cast .U64 mf9.value)
+    let i22 ← i20 * i21
+    let mf10 ← Array.index_usize lhs 5#usize
+    let i23 ← lift (UScalar.cast .U64 mf10.value)
+    let mf11 ← Array.index_usize rhs 5#usize
+    let i24 ← lift (UScalar.cast .U64 mf11.value)
+    let i25 ← i23 * i24
+    let i26 ← i22 + i25
+    let mf12 ← Array.index_usize lhs 6#usize
+    let i27 ← lift (UScalar.cast .U64 mf12.value)
+    let mf13 ← Array.index_usize rhs 6#usize
+    let i28 ← lift (UScalar.cast .U64 mf13.value)
+    let i29 ← i27 * i28
+    let i30 ← i26 + i29
+    let mf14 ← Array.index_usize lhs 7#usize
+    let i31 ← lift (UScalar.cast .U64 mf14.value)
+    let mf15 ← Array.index_usize rhs 7#usize
+    let i32 ← lift (UScalar.cast .U64 mf15.value)
+    let i33 ← i31 * i32
+    let tail_sum ← i30 + i33
+    let i34 ← lift (UScalar.cast .U64 i3)
+    let i35 ← i34 <<< i2
+    let head_sum_corr ← core.num.U64.wrapping_sub head_sum i35
+    let i36 ← lift (UScalar.cast .U64 i3)
+    let i37 ← i36 <<< i2
+    let tail_sum_corr ← core.num.U64.wrapping_sub tail_sum i37
+    let i38 ← core.U64.Insts.CoreCmpOrd.min head_sum head_sum_corr
+    let i39 ← core.U64.Insts.CoreCmpOrd.min tail_sum tail_sum_corr
+    let sum ← i38 + i39
+    let i40 ←
+      utils.large_monty_reduce
+        data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+        sum
+    monty_31.MontyField31.new_monty
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      i40
+  | _ =>
+    let s ← core.array.Array.as_slice lhs
+    let s1 ← core.array.Array.as_slice rhs
+    hax_reshaped.dot_product_chunked
+      data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
+      s s1
+
+/-- [p3_monty_31::hax_roots::dot_product]:
+    Source: 'monty-31/src/hax_roots.rs', lines 104:0-109:1
+    Visibility: public -/
+def hax_roots.dot_product
+  {FP : Type _} {N : Std.Usize} (data_traitsFieldParametersInst :
+  data_traits.FieldParameters FP) (lhs : Array (monty_31.MontyField31 FP) N)
+  (rhs : Array (monty_31.MontyField31 FP) N) :
+  RustM (monty_31.MontyField31 FP)
+  := do
+  monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.dot_product
+    data_traitsFieldParametersInst lhs rhs
+
 /-- [p3_monty_31::monty_31::{impl core::clone::Clone for p3_monty_31::monty_31::MontyField31<MP>}::clone]:
-    Source: 'monty-31/src/monty_31.rs', lines 34:9-34:14
+    Source: 'monty-31/src/monty_31.rs', lines 37:9-37:14
     Visibility: public -/
 def monty_31.MontyField31.Insts.CoreCloneClone.clone
   {MP : Type _} (corecloneCloneInst : core.clone.Clone MP)
@@ -1025,7 +1725,7 @@ def monty_31.MontyField31.Insts.CoreCloneClone.clone
   ok { value := i, _phantom := pd }
 
 /-- Trait implementation: [p3_monty_31::monty_31::{impl core::clone::Clone for p3_monty_31::monty_31::MontyField31<MP>}]
-    Source: 'monty-31/src/monty_31.rs', lines 34:9-34:14 -/
+    Source: 'monty-31/src/monty_31.rs', lines 37:9-37:14 -/
 @[reducible]
 def monty_31.MontyField31.Insts.CoreCloneClone {MP : Type _}
   (corecloneCloneInst : core.clone.Clone MP) (data_traitsMontyParametersInst :
@@ -1038,7 +1738,7 @@ def monty_31.MontyField31.Insts.CoreCloneClone {MP : Type _}
 }
 
 /-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<MP>[TraitClause0]}::new_array]: loop body 0:
-    Source: 'monty-31/src/monty_31.rs', lines 91:8-94:9
+    Source: 'monty-31/src/monty_31.rs', lines 94:8-97:9
     Visibility: public -/
 @[rust_loop_body]
 def monty_31.MontyField31.new_array_loop.body
@@ -1058,7 +1758,7 @@ def monty_31.MontyField31.new_array_loop.body
   else ok (done output)
 
 /-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<MP>[TraitClause0]}::new_array]: loop 0:
-    Source: 'monty-31/src/monty_31.rs', lines 91:8-94:9
+    Source: 'monty-31/src/monty_31.rs', lines 94:8-97:9
     Visibility: public -/
 @[rust_loop]
 def monty_31.MontyField31.new_array_loop
@@ -1073,7 +1773,7 @@ def monty_31.MontyField31.new_array_loop
     (output, i)
 
 /-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<MP>[TraitClause0]}::new_array]:
-    Source: 'monty-31/src/monty_31.rs', lines 88:4-96:5
+    Source: 'monty-31/src/monty_31.rs', lines 91:4-99:5
     Visibility: public -/
 def monty_31.MontyField31.new_array
   {MP : Type _} {N : Std.Usize} (data_traitsMontyParametersInst :
@@ -1090,7 +1790,7 @@ def monty_31.MontyField31.new_array
     output 0#usize
 
 /-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<MP>[TraitClause0]}::new_2d_array]: loop body 0:
-    Source: 'monty-31/src/monty_31.rs', lines 106:8-109:9
+    Source: 'monty-31/src/monty_31.rs', lines 109:8-112:9
     Visibility: public -/
 @[rust_loop_body]
 def monty_31.MontyField31.new_2d_array_loop.body
@@ -1110,7 +1810,7 @@ def monty_31.MontyField31.new_2d_array_loop.body
   else ok (done output)
 
 /-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<MP>[TraitClause0]}::new_2d_array]: loop 0:
-    Source: 'monty-31/src/monty_31.rs', lines 106:8-109:9
+    Source: 'monty-31/src/monty_31.rs', lines 109:8-112:9
     Visibility: public -/
 @[rust_loop]
 def monty_31.MontyField31.new_2d_array_loop
@@ -1125,7 +1825,7 @@ def monty_31.MontyField31.new_2d_array_loop
     (output, i)
 
 /-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<MP>[TraitClause0]}::new_2d_array]:
-    Source: 'monty-31/src/monty_31.rs', lines 101:4-111:5
+    Source: 'monty-31/src/monty_31.rs', lines 104:4-114:5
     Visibility: public -/
 def monty_31.MontyField31.new_2d_array
   {MP : Type _} {N : Std.Usize} {M : Std.Usize} (data_traitsMontyParametersInst
@@ -1147,7 +1847,7 @@ def monty_31.MontyField31.new_2d_array
     output 0#usize
 
 /-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<FP>[TraitClause0::ImpliedClause0::ImpliedClause0]}::MONTY_POWERS_OF_TWO]: loop body 0:
-    Source: 'monty-31/src/monty_31.rs', lines 118:8-121:9 -/
+    Source: 'monty-31/src/monty_31.rs', lines 121:8-124:9 -/
 @[rust_loop_body]
 def monty_31.MontyField31.MONTY_POWERS_OF_TWO_loop.body
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -1173,7 +1873,7 @@ def monty_31.MontyField31.MONTY_POWERS_OF_TWO_loop.body
   else ok (done powers_of_two)
 
 /-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<FP>[TraitClause0::ImpliedClause0::ImpliedClause0]}::MONTY_POWERS_OF_TWO]: loop 0:
-    Source: 'monty-31/src/monty_31.rs', lines 118:8-121:9 -/
+    Source: 'monty-31/src/monty_31.rs', lines 121:8-124:9 -/
 @[rust_loop]
 def monty_31.MontyField31.MONTY_POWERS_OF_TWO_loop
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -1188,7 +1888,7 @@ def monty_31.MontyField31.MONTY_POWERS_OF_TWO_loop
     (powers_of_two, i)
 
 /-- [p3_monty_31::monty_31::{p3_monty_31::monty_31::MontyField31<FP>[TraitClause0::ImpliedClause0::ImpliedClause0]}::MONTY_POWERS_OF_TWO]
-    Source: 'monty-31/src/monty_31.rs', lines 115:4-123:6 -/
+    Source: 'monty-31/src/monty_31.rs', lines 118:4-126:6 -/
 @[global_simps, irreducible]
 def monty_31.MontyField31.MONTY_POWERS_OF_TWO {FP : Type _}
   (data_traitsFieldParametersInst : data_traits.FieldParameters FP)
@@ -1201,40 +1901,6 @@ def monty_31.MontyField31.MONTY_POWERS_OF_TWO {FP : Type _}
       mf
   monty_31.MontyField31.MONTY_POWERS_OF_TWO_loop data_traitsFieldParametersInst
     powers_of_two 1#usize
-
-/-- [p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing for p3_monty_31::monty_31::MontyField31<FP>}::ZERO]
-    Source: 'monty-31/src/monty_31.rs', lines 214:4-214:38
-    Visibility: public -/
-@[global_simps, irreducible]
-def monty_31.MontyField31.Insts.P3_fieldFieldPrimeCharacteristicRing.ZERO {FP :
-  Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters FP)
-  : RustM (monty_31.MontyField31 FP) :=
-  data_traitsFieldParametersInst.MONTY_ZERO
-
-/-- [p3_monty_31::utils::add]:
-    Source: 'monty-31/src/utils.rs', lines 63:0-70:1 -/
-def utils.add
-  {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
-  MP) (lhs : Std.U32) (rhs : Std.U32) :
-  RustM Std.U32
-  := do
-  let sum ← lhs + rhs
-  let i ← data_traitsMontyParametersInst.PRIME
-  let (corr_sum, over) ← core.num.U32.overflowing_sub sum i
-  if over
-  then ok sum
-  else ok corr_sum
-
-/-- [p3_monty_31::monty_31::{impl core::ops::arith::Add<p3_monty_31::monty_31::MontyField31<FP>, p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::MontyField31<FP>}::add]:
-    Source: 'monty-31/src/monty_31.rs', lines 733:4-735:5
-    Visibility: public -/
-def monty_31.MontyField31.Insts.CoreOpsArithAddMontyField31MontyField31.add
-  {FP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
-  FP) (self : monty_31.MontyField31 FP) (rhs : monty_31.MontyField31 FP) :
-  RustM (monty_31.MontyField31 FP)
-  := do
-  let i ← utils.add data_traitsMontyParametersInst self.value rhs.value
-  monty_31.MontyField31.new_monty data_traitsMontyParametersInst i
 
 /-- [p3_monty_31::utils::sub]:
     Source: 'monty-31/src/utils.rs', lines 81:0-86:1 -/
@@ -1250,7 +1916,7 @@ def utils.sub
   core.num.U32.wrapping_add diff corr
 
 /-- [p3_monty_31::monty_31::{impl core::ops::arith::Sub<p3_monty_31::monty_31::MontyField31<FP>, p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::MontyField31<FP>}::sub]:
-    Source: 'monty-31/src/monty_31.rs', lines 742:4-744:5
+    Source: 'monty-31/src/monty_31.rs', lines 753:4-755:5
     Visibility: public -/
 def monty_31.MontyField31.Insts.CoreOpsArithSubMontyField31MontyField31.sub
   {FP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
@@ -1261,7 +1927,7 @@ def monty_31.MontyField31.Insts.CoreOpsArithSubMontyField31MontyField31.sub
   monty_31.MontyField31.new_monty data_traitsMontyParametersInst i
 
 /-- [p3_monty_31::monty_31::{impl core::ops::arith::Neg<p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::MontyField31<FP>}::neg]:
-    Source: 'monty-31/src/monty_31.rs', lines 751:4-753:5
+    Source: 'monty-31/src/monty_31.rs', lines 762:4-764:5
     Visibility: public -/
 def monty_31.MontyField31.Insts.CoreOpsArithNegMontyField31.neg
   {FP : Type _} (data_traitsFieldParametersInst : data_traits.FieldParameters
@@ -1275,20 +1941,6 @@ def monty_31.MontyField31.Insts.CoreOpsArithNegMontyField31.neg
     data_traitsFieldParametersInst.PackedMontyParametersInst.MontyParametersInst
     mf self
 
-/-- [p3_monty_31::monty_31::{impl core::ops::arith::Mul<p3_monty_31::monty_31::MontyField31<FP>, p3_monty_31::monty_31::MontyField31<FP>> for p3_monty_31::monty_31::MontyField31<FP>}::mul]:
-    Source: 'monty-31/src/monty_31.rs', lines 760:4-763:5
-    Visibility: public -/
-def monty_31.MontyField31.Insts.CoreOpsArithMulMontyField31MontyField31.mul
-  {FP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
-  FP) (self : monty_31.MontyField31 FP) (rhs : monty_31.MontyField31 FP) :
-  RustM (monty_31.MontyField31 FP)
-  := do
-  let i ← lift (UScalar.cast .U64 self.value)
-  let i1 ← lift (UScalar.cast .U64 rhs.value)
-  let long_prod ← i * i1
-  let i2 ← utils.monty_reduce data_traitsMontyParametersInst long_prod
-  monty_31.MontyField31.new_monty data_traitsMontyParametersInst i2
-
 /-- [p3_monty_31::poseidon1::PartialRoundBaseParameters::USE_TEXTBOOK]
     Source: 'monty-31/src/poseidon1.rs', lines 34:4-34:37
     Visibility: public -/
@@ -1296,61 +1948,5 @@ def monty_31.MontyField31.Insts.CoreOpsArithMulMontyField31MontyField31.mul
 def poseidon1.PartialRoundBaseParameters.USE_TEXTBOOK.default (Self : Type _)
   (MP : Type _) (WIDTH : Std.Usize) : Bool :=
   false
-
-/-- [p3_monty_31::utils::large_monty_reduce]:
-    Source: 'monty-31/src/utils.rs', lines 134:0-158:1 -/
-def utils.large_monty_reduce
-  {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
-  MP) (x : Std.U64) :
-  RustM Std.U32
-  := do
-  let i ← data_traitsMontyParametersInst.MONTY_MU
-  let i1 ← lift (UScalar.cast .U64 i)
-  let i2 ← core.num.U64.wrapping_mul x i1
-  let i3 ← data_traitsMontyParametersInst.MONTY_MASK
-  let i4 ← lift (UScalar.cast .U64 i3)
-  let t ← lift (i2 &&& i4)
-  let i5 ← data_traitsMontyParametersInst.PRIME
-  let i6 ← lift (UScalar.cast .U64 i5)
-  let u ← t * i6
-  let i7 ← lift (UScalar.cast .U64 i5)
-  let i8 ← data_traitsMontyParametersInst.MONTY_BITS
-  let i9 ← i7 <<< i8
-  let (x_prime, over) ← core.num.U64.overflowing_sub x i9
-  let x_corr ← if over
-                 then ok x
-                 else ok x_prime
-  let (x_sub_u, over1) ← core.num.U64.overflowing_sub x_corr u
-  let i10 ← x_sub_u >>> i8
-  let x_sub_u_hi ← lift (UScalar.cast .U32 i10)
-  let corr ← if over1
-               then ok i5
-               else ok 0#u32
-  core.num.U32.wrapping_add x_sub_u_hi corr
-
-/-- [p3_monty_31::utils::monty_reduce_u128]:
-    Source: 'monty-31/src/utils.rs', lines 168:0-222:1 -/
-def utils.monty_reduce_u128
-  {MP : Type _} (data_traitsMontyParametersInst : data_traits.MontyParameters
-  MP) (x : Std.U128) :
-  RustM Std.U32
-  := do
-  let i ← data_traitsMontyParametersInst.MONTY_BITS
-  massert (i = 32#u32)
-  let i1 ← 1#u128 <<< 96#i32
-  massert (x < i1)
-  let lo ← lift (UScalar.cast .U64 x)
-  let i2 ← x >>> 64#i32
-  let hi ← lift (UScalar.cast .U32 i2)
-  let i3 ← data_traitsMontyParametersInst.PRIME
-  let i4 ← lift (UScalar.cast .U64 i3)
-  let i5 ← i4 <<< i
-  let two_rp ← i5 <<< 1#i32
-  let lo_reduced ← if lo >= two_rp
-                     then lo - two_rp
-                     else ok lo
-  let r ← utils.large_monty_reduce data_traitsMontyParametersInst lo_reduced
-  let hi_r_mod_p ← utils.to_monty data_traitsMontyParametersInst hi
-  utils.add data_traitsMontyParametersInst hi_r_mod_p r
 
 end p3_monty_31

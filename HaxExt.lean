@@ -74,6 +74,11 @@ p3-blake3's `chunk` clamps a chunk's end to the message length with it. -/
 def core.Usize.Insts.CoreCmpOrd.min (self other : Std.Usize) : RustM Std.Usize :=
   core.cmp.Ord.min.default core.Usize.Insts.CoreCmpOrd self other
 
+/-- `<u64 as Ord>::min`, the provided method `Ord::min` at `u64`.
+p3-monty-31's `dot_product` picks the smaller of a sum and its wrapped correction with it. -/
+def core.U64.Insts.CoreCmpOrd.min (self other : Std.U64) : RustM Std.U64 :=
+  core.cmp.Ord.min.default core.U64.Insts.CoreCmpOrd self other
+
 /-- `bool::then` (`library/core/src/bool.rs`):
 `if self { Some(f()) } else { None }`. -/
 def core.bool.Bool.then {T F : Type} (FnOnceInst : core.ops.function.FnOnce F Unit T)

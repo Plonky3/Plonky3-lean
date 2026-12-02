@@ -42,7 +42,7 @@ target `thumbv7em-none-eabi`
 | `mds` | scoped | 101 | 46 | 0 | 0 | 0 | 0 / 0 |  |
 | `merkle-tree` | scoped | 1306 | 47 | 0 | 0 | 0 | 2 / 0 | pre `010`, pre `020` |
 | `mersenne-31` | scoped | 1444 | 261 | 0 | 12 | 30 | 1 / 1 | pre `010` |
-| `monty-31` | scoped | 1581 | 329 | 0 | 13 | 29 | 4 / 1 | pre `010`, pre `020`, pre `030`, pre `040` |
+| `monty-31` | scoped | 2177 | 329 | 0 | 13 | 27 | 6 / 1 | pre `010`, pre `020`, pre `030`, pre `040`, pre `050`, pre `060` |
 | `multi-stark` | scoped | 338 | 1323 | 0 | 103 | 0 | 3 / 1 | pre `010`, pre `020`, pre `030`, post `010` |
 | `multilinear-util` | scoped | 222 | 1117 | 0 | 75 | 0 | 2 / 0 | pre `010`, pre `020` |
 | `poseidon1` | stub |  | 72 | 3 | 4 |  | 0 / 0 |  |
@@ -437,7 +437,7 @@ charon errors: 0.
 ### `monty-31`
 
 charon errors: 0.
-29 item(s) dropped, 2 of them mirrored.
+27 item(s) dropped, 2 of them mirrored.
 
 | Item | Source | Mirrored |
 |---|---|---|
@@ -460,10 +460,8 @@ charon errors: 0.
 | `p3_monty_31::monty_31::{impl p3_field::field::Field}::try_inverse` | `` | yes |
 | `p3_monty_31::monty_31::{impl p3_field::field::Field}::try_inverse::NUM_PRIME_BITS` | `` |  |
 | `p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing}::div_2exp_u64` | `` |  |
-| `p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing}::dot_product` | `` |  |
 | `p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing}::from_prime_subfield` | `` |  |
 | `p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing}::mul_2exp_u64` | `` | yes |
-| `p3_monty_31::monty_31::{impl p3_field::field::PrimeCharacteristicRing}::sum_array` | `` |  |
 | `p3_monty_31::monty_31::{impl p3_field::field::PrimeField64}::ORDER_U64` | `` |  |
 | `p3_monty_31::monty_31::{impl p3_field::field::PrimeField}::as_canonical_biguint` | `` |  |
 | `p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap}::from_canonical_checked` | `` |  |
@@ -611,7 +609,7 @@ Nothing translated is dropped.
 Every `opaque` constant, all hand-written. An opaque constant is not an axiom: it
 adds nothing to a claim's axioms, and Lean cannot unfold it, so a proof about code
 that mentions one would go through for any value of it. *Claims* counts the claims
-(of 2025) whose dependencies include it; reaching one is not using it.
+(of 2027) whose dependencies include it; reaching one is not using it.
 
 | Crate | Constant | Why | Claims |
 |---|---|---|---:|
@@ -625,7 +623,7 @@ that mentions one would go through for any value of it. *Claims* counts the clai
 | `arch-shims` | `x86_64.types.M512.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 0 |
 | `arch-shims` | `x86_64.types.M512d.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 0 |
 | `arch-shims` | `x86_64.types.M512i.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 0 |
-| `baby-bear` | `baby_bear.BabyBearParameters.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 126 |
+| `baby-bear` | `baby_bear.BabyBearParameters.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 128 |
 | `baby-bear` | `mds.MDSBabyBearData.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 0 |
 | `baby-bear` | `poseidon1.BabyBearPoseidonParameters.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 0 |
 | `baby-bear` | `poseidon2.BabyBearInternalLayerParameters.Insts.CoreFmtDebug.fmt` | `Debug` bodies are opaque by `charon_args` (toolchain.toml) | 0 |
@@ -682,7 +680,7 @@ Every `[[mirror]]` entry: a hand-written Lean declaration that transcribes a Rus
 item, re-read by hand when upstream changes it until `tools/mirror` hashes the Rust
 item. *Extractor* says what the last extraction did with the Rust item: dropped
 after translating it, or not translated (a stub's item, or not reached). *Claims*
-counts the claims (of 2025) whose dependencies include the declaration.
+counts the claims (of 2027) whose dependencies include the declaration.
 
 | Crate | Lean | Rust | Extractor | Claims |
 |---|---|---|---|---:|
@@ -2223,6 +2221,8 @@ counts the claims (of 2025) whose dependencies include the declaration.
 | `monty-31/pre/020-redirect-avx2-intrinsics` | none in a normal build: p3-arch-shims is a dependency only under cfg(hax_backend_lean). In the extracted AVX2 variants each intrinsic is its model in `arch/` (p3-arch-shims), trusted: reviewed against Intel's pseudocode and tested against the hardware (`arch/tests/`). |
 | `monty-31/pre/030-redirect-neon-intrinsics` | none in a normal build: every change is behind cfg(hax_backend_lean). In the extracted NEON variants each intrinsic is its model in `arch/` (p3-arch-shims), trusted: reviewed against Arm's pseudocode and tested against the hardware (`arch/tests/neon.rs`). `confuse_compiler`, an optimisation barrier written as an empty `asm!` block, is the identity: a stand-in, listed in TRUST.md. |
 | `monty-31/pre/040-redirect-avx512-intrinsics` | none in a normal build: every change is behind cfg(hax_backend_lean). In the extracted AVX-512 variants each intrinsic is its model in `arch/` (p3-arch-shims), trusted: reviewed against Intel's pseudocode, and tested against the hardware (`arch/tests/avx512.rs`) when CI gets an AVX-512 runner, which is not guaranteed (TRUST.md). The two `confuse_compiler` barriers are the identity, and the two masked `vmovshdup` `asm!` blocks are the intrinsics for that instruction: stand-ins, listed in TRUST.md. |
+| `monty-31/pre/050-reshape-sum-array` | none in the behaviour of a normal build: only the selection of the arm is behind cfg(hax_backend_lean). A normal build gains one public module, `p3_monty_31::hax_reshaped`, hidden from the documentation, with the reshaped body in it. In the extracted variant the last arm of `sum_array` (N >= 8) calls that body, which a differential test equates with the original. |
+| `monty-31/pre/060-reshape-dot-product` | none in the behaviour of a normal build: only the selection of the arm is behind cfg(hax_backend_lean). A normal build gains one public function in the hidden module `p3_monty_31::hax_reshaped` (patch 050). In the extracted variant the last arm of `dot_product` (N >= 9) calls that body, which a differential test equates with the original. |
 | `multi-stark/pre/010-import-packed-extension-iter` | none: the added items are behind cfg(hax_backend_lean), so a normal build is token for token as shipped. |
 | `multi-stark/pre/020-raw-data-bounds` | none: each added bound is implied by `Field` in a normal build. |
 | `multi-stark/pre/030-extraction-roots` | none in a normal build: the module exists only under cfg(hax_backend_lean). In the extracted variant it adds free functions, each of which calls one item of the crate. No existing body changes. |
@@ -3083,6 +3083,7 @@ Every theorem in `Plonky3Lean.Claims`, without the `Plonky3Lean.Claims.` prefix.
 | `P3BabyBear.aarch64_neon.halve_neon.lanewise` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.aarch64_neon.halve_neon.toField` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.baby_bear.BabyBear.add.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3BabyBear.baby_bear.BabyBear.dot_product.toField` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.baby_bear.BabyBear.from_monty.toField` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.baby_bear.BabyBear.halve.toField` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.baby_bear.BabyBear.mul.toField` | `Classical.choice`, `Quot.sound`, `propext` |
@@ -3094,6 +3095,7 @@ Every theorem in `Plonky3Lean.Claims`, without the `Plonky3Lean.Claims.` prefix.
 | `P3BabyBear.baby_bear.BabyBear.new_array.never_panics` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.baby_bear.BabyBear.new_array.toField` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.baby_bear.BabyBear.sub.toField` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3BabyBear.baby_bear.BabyBear.sum_array.toField` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.baby_bear.BabyBear.try_inverse.toField` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.baby_bear.BabyBearParameters.BinomialExtensionData4.DTH_ROOT.spec` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.baby_bear.BabyBearParameters.BinomialExtensionData4.EXT_TWO_ADICITY.spec` | `Classical.choice`, `Quot.sound`, `propext` |

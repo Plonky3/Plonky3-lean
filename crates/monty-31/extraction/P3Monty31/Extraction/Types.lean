@@ -57,7 +57,7 @@ structure data_traits.BarrettParameters (Self : Type _) where
   MontyParametersInst : data_traits.MontyParameters Self
 
 /-- [p3_monty_31::monty_31::MontyField31]
-    Source: 'monty-31/src/monty_31.rs', lines 37:0-44:1
+    Source: 'monty-31/src/monty_31.rs', lines 40:0-47:1
     Visibility: public -/
 structure monty_31.MontyField31 (MP : Type _) where
   value : Std.U32
@@ -130,42 +130,42 @@ structure data_traits.TrinomialQuinticData (Self : Type _) (Self_ArrayLike :
     Self) 5#usize))
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}]
-    Source: 'monty-31/src/monty_31.rs', lines 530:31-530:48 -/
+    Source: 'monty-31/src/monty_31.rs', lines 541:31-541:48 -/
 @[reducible]
 def monty_31.QuotientMapMontyField31U32.from_canonical_checked.closure (FP :
   Type _) :=
   Std.U32
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i32> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}]
-    Source: 'monty-31/src/monty_31.rs', lines 557:35-557:81 -/
+    Source: 'monty-31/src/monty_31.rs', lines 568:35-568:81 -/
 @[reducible]
 def monty_31.QuotientMapMontyField31I32.from_canonical_checked.closure (FP :
   Type _) :=
   Std.I32
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}]
-    Source: 'monty-31/src/monty_31.rs', lines 583:38-583:62 -/
+    Source: 'monty-31/src/monty_31.rs', lines 594:38-594:62 -/
 @[reducible]
 def monty_31.QuotientMapMontyField31U64.from_canonical_checked.closure (FP :
   Type _) :=
   Std.U64
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i64> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}]
-    Source: 'monty-31/src/monty_31.rs', lines 607:35-607:88 -/
+    Source: 'monty-31/src/monty_31.rs', lines 618:35-618:88 -/
 @[reducible]
 def monty_31.QuotientMapMontyField31I64.from_canonical_checked.closure (FP :
   Type _) :=
   Std.I64
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<u128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}]
-    Source: 'monty-31/src/monty_31.rs', lines 632:39-632:63 -/
+    Source: 'monty-31/src/monty_31.rs', lines 643:39-643:63 -/
 @[reducible]
 def monty_31.QuotientMapMontyField31U128.from_canonical_checked.closure (FP :
   Type _) :=
   Std.U128
 
 /-- [p3_monty_31::monty_31::{impl p3_field::integers::QuotientMap<i128> for p3_monty_31::monty_31::MontyField31<FP>}::from_canonical_checked::{closure}]
-    Source: 'monty-31/src/monty_31.rs', lines 656:35-656:88 -/
+    Source: 'monty-31/src/monty_31.rs', lines 667:35-667:88 -/
 @[reducible]
 def monty_31.QuotientMapMontyField31I128.from_canonical_checked.closure (FP :
   Type _) :=

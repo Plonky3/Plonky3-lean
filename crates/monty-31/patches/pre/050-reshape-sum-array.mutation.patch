@@ -1,0 +1,14 @@
+# Mutation of: 050-reshape-sum-array
+# Breaks:      the reshaped sum leaves out the first element.
+#
+--- a/monty-31/src/hax_reshaped.rs
++++ b/monty-31/src/hax_reshaped.rs
+@@ -14,7 +14,7 @@
+ /// `Sum::sum`, which adds the Montgomery forms in a `u64` and reduces once.
+ pub fn sum_slice<MP: MontyParameters>(input: &[MontyField31<MP>]) -> MontyField31<MP> {
+     let mut sum = 0u64;
+-    for i in 0..input.len() {
++    for i in 1..input.len() {
+         sum += input[i].value as u64;
+     }
+     MontyField31::new_monty((sum % MP::PRIME as u64) as u32)

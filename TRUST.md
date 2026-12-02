@@ -38,6 +38,34 @@ mechanical checking.
 The charon flags in `toolchain.toml`'s `charon_args` restrict what is extracted
 for every crate: `Debug` bodies become `opaque`, and serde is excluded.
 
+Some bodies are extracted from a rewrite, not from the source: a pre-patch of
+class `equiv-rewrite` gives the item a body the toolchain accepts, under the
+extraction cfg, and a claim about the item is then a claim about that body.
+That the rewrite computes what the original does is tested, not proved; each
+such patch names its test and carries a mutation the test must catch
+([`docs/patches.md`](docs/patches.md)), and `STATUS.md` lists them. BabyBear's
+`sum_array` and `dot_product` claims rest on two of these, in p3-monty-31:
+
+- **`monty-31/050`**: the arm of `sum_array` for `N >= 8` is
+  `input.iter().copied().sum()`, which goes through the `Sum` impl and iterator
+  adapters aeneas rejects (docs/extractor-issues.md 30). Under the extraction
+  cfg the arm calls `hax_reshaped::sum_slice`, an index loop that adds the
+  stored values in a `u64` and reduces once, as the `Sum` impl does.
+- **`monty-31/060`**: the arm of `dot_product` for `N >= 9` walks
+  `chunks(4)` of the two arrays with `zip`, `map` and `sum`. Under the
+  extraction cfg it calls `hax_reshaped::dot_product_chunked`, the same
+  computation with two index loops: runs of four products in a `u64`, the runs
+  in a `u128`, one `monty_reduce_u128`.
+
+The arms for smaller `N` are extracted as written. The two tests
+(`baby-bear/tests/monty_31_pre_patch_050.rs` and `_060.rs`) compare the patched
+functions with the unpatched methods, on BabyBear, at fixed and random lengths
+and inputs.
+
+The `dot_product` claim for `N >= 9` also uses `p >= 2^30`: `monty_reduce_u128`
+is correct only for such primes (`Proofs/Field/Monty31/Reduce.lean`), and
+nothing in p3-monty-31 checks it. BabyBear's prime satisfies it.
+
 Extraction is target-scoped to `thumbv7em-none-eabi`. That target has no SIMD,
 so the models are of the portable scalar paths. The exceptions are AVX2, NEON
 and AVX-512: the `x86_64-avx2`, `aarch64-neon` and `x86_64-avx512` variants of

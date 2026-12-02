@@ -38,7 +38,9 @@ keeps its number and says so.
    lists it and aeneas emits its own body, `halve` and the trait-impl
    `from_int`s included. For p3-monty-31 the rest are the MontyField31 impl
    members that no wrapper can reach (`try_inverse`, `mul_2exp_u64`,
-   `div_2exp_u64`, `Sum`, `dot_product`, …), listed in its `gaps.toml`.
+   `div_2exp_u64`, `Sum`, …), listed in its `gaps.toml`. `sum_array` and
+   `dot_product` have wrappers since pre-patches `monty-31/050` and `060` gave
+   their iterator arms index loops (30).
 5. **aeneas's `__N` names for anonymous consts** trip mathlib's `nameCheck`
    linter: nine warnings in each of p3-baby-bear's and p3-koala-bear's
    Poseidon tables. Post-patch `030-name-anonymous-const-assertions` of
@@ -229,6 +231,10 @@ keeps its number and says so.
     The provided body of `CryptographicHasher::hash_iter_slices` flattens its slices.
 
     `crates/symmetric/crate.toml` makes that body opaque, and no claim reads it.
+
+    p3-monty-31's `sum_array` (for `N >= 8`) and `dot_product` (for `N >= 9`) end in `iter().copied().sum()` and in `chunks(4)` with `zip`, `map` and `sum`.
+
+    Pre-patches `monty-31/050` and `060` give the two arms index loops, in `hax_reshaped`.
 
 31. **aeneas rejects a loop that pushes shared slices into a vector.**
 

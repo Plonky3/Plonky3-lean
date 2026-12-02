@@ -1,0 +1,14 @@
+# Mutation of: 060-reshape-dot-product
+# Breaks:      the reshaped dot product leaves out a last run shorter than four.
+#
+--- a/monty-31/src/hax_reshaped.rs
++++ b/monty-31/src/hax_reshaped.rs
+@@ -30,7 +30,7 @@
+     let n = lhs.len();
+     let mut acc_u128 = 0u128;
+     let mut start = 0;
+-    while start < n {
++    while start + 4 <= n {
+         let end = if n - start < 4 { n } else { start + 4 };
+         let mut u64_prod_sum = 0u64;
+         for i in start..end {
