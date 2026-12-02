@@ -31,8 +31,9 @@ integer conversions (`QuotientMap`'s `from_int` and its variants) and
 deserialization; the packed (SIMD) arithmetic, except AVX2's, NEON's and
 AVX-512's (`Claims/BabyBear/Avx2.lean`, `Neon.lean` and `Avx512.lean`), and the
 extension-field arithmetic; the extension fields' `EXT_GENERATOR`s; the
-Poseidon1 and Poseidon2 permutations or the MDS layer; and the values of the
-round constants. Poseidon and the DFTs call `dot_product` and `sum_array`
+Poseidon1 and Poseidon2 permutations or the MDS layer (Poseidon2's internal
+matrices are in `Claims/BabyBear/Poseidon2.lean`); and the values of the round
+constants. Poseidon and the DFTs call `dot_product` and `sum_array`
 through generic code that is not extracted, so the claims about the two
 methods say nothing about those callers.
 

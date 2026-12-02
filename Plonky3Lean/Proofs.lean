@@ -207,6 +207,7 @@ public import Plonky3Lean.Proofs.Field.Monty31.Reduce
 public import Plonky3Lean.Proofs.Field.Monty31.Sum
 public import Plonky3Lean.Proofs.Field.Monty31.Utils
 public import Plonky3Lean.Proofs.Util.GcdInversion
+public import Plonky3Lean.Proofs.Poseidon2.BabyBearInternal
 public import Plonky3Lean.Proofs.MerkleTree.Basic
 public import Plonky3Lean.Proofs.MerkleTree.Access
 public import Plonky3Lean.Proofs.MerkleTree.Walk

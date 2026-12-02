@@ -134,6 +134,28 @@ then. `Plonky3Lean.Spec`, which says how a model's values are read as elements
 of those specifications, is in the same position. CODEOWNERS assigns both to the
 Plonky3 maintainers.
 
+**Poseidon2** is specified here, not in CompPoly: `Plonky3Lean/Spec/Poseidon2.lean`
+is written from the Poseidon2 paper (Grassi, Khovratovich, Schofnegger,
+[ePrint 2023/323](https://eprint.iacr.org/2023/323), Section 5 and Algorithm 1).
+It has not been compared with a reference implementation or with test vectors,
+and only one part of it is connected to code: the internal matrix
+`J + Diag(V)`, through the three `internal_layer_mat_mul` claims
+(`Plonky3Lean/Claims/BabyBear/Poseidon2.lean`). The rest (`permute`, the rounds,
+the external matrix) has no claim stated against it, because the code that would
+have to compute it does not extract (docs/extractor-issues.md 32); it is there
+for the claims that will. The diagonal vectors `V` for BabyBear at widths 16, 24
+and 32 are copied from the comments in `baby-bear/src/poseidon2.rs`, beside the
+code they describe: there is no independent source for them, so the claims check
+the code against its own documentation, and say nothing about whether these are
+good matrices.
+
+Those three claims are about code generic over `R: PrimeCharacteristicRing`,
+and each assumes of the trait dictionary what `Spec.Poseidon2.Models` states:
+that its `add`, `sub`, `add_assign`, `dup`, `double`, `halve` and
+`div_2exp_u64` are the field operations. The model has no such dictionary for
+BabyBear (docs/extractor-issues.md 9), so the hypothesis is not discharged for
+it here.
+
 ## 5. The build cache
 
 `lake exe cache get` downloads prebuilt mathlib `.olean` files, and `lake build`

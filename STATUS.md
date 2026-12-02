@@ -609,7 +609,7 @@ Nothing translated is dropped.
 Every `opaque` constant, all hand-written. An opaque constant is not an axiom: it
 adds nothing to a claim's axioms, and Lean cannot unfold it, so a proof about code
 that mentions one would go through for any value of it. *Claims* counts the claims
-(of 2027) whose dependencies include it; reaching one is not using it.
+(of 2030) whose dependencies include it; reaching one is not using it.
 
 | Crate | Constant | Why | Claims |
 |---|---|---|---:|
@@ -680,7 +680,7 @@ Every `[[mirror]]` entry: a hand-written Lean declaration that transcribes a Rus
 item, re-read by hand when upstream changes it until `tools/mirror` hashes the Rust
 item. *Extractor* says what the last extraction did with the Rust item: dropped
 after translating it, or not translated (a stub's item, or not reached). *Claims*
-counts the claims (of 2027) whose dependencies include the declaration.
+counts the claims (of 2030) whose dependencies include the declaration.
 
 | Crate | Lean | Rust | Extractor | Claims |
 |---|---|---|---|---:|
@@ -1421,8 +1421,8 @@ counts the claims (of 2027) whose dependencies include the declaration.
 | `dft` | `p3_dft.radix_2_small_batch.mirror.par_initial_layers` | `p3_dft::radix_2_small_batch::par_initial_layers` | stub | 1 |
 | `dft` | `p3_dft.radix_2_small_batch.mirror.Radix2DFTSmallBatch.dft_batch` | `{impl p3_dft::traits::TwoAdicSubgroupDft<F> for p3_dft::radix_2_small_batch::Radix2DFTSmallBatch<F>}::dft_batch` | stub | 2 |
 | `dft` | `p3_dft.radix_2_small_batch.mirror.Radix2DFTSmallBatch.idft_batch` | `{impl p3_dft::traits::TwoAdicSubgroupDft<F> for p3_dft::radix_2_small_batch::Radix2DFTSmallBatch<F>}::idft_batch` | stub | 1 |
-| `field` | `p3_field.dup.Dup` | `p3_field::dup::Dup` | stub | 0 |
-| `field` | `p3_field.field.PrimeCharacteristicRing` | `p3_field::field::PrimeCharacteristicRing` | stub | 33 |
+| `field` | `p3_field.dup.Dup` | `p3_field::dup::Dup` | stub | 3 |
+| `field` | `p3_field.field.PrimeCharacteristicRing` | `p3_field::field::PrimeCharacteristicRing` | stub | 36 |
 | `field` | `p3_field.field.Field` | `p3_field::field::Field` | stub | 28 |
 | `field` | `p3_field.field.PrimeField` | `p3_field::field::PrimeField` | stub | 0 |
 | `field` | `p3_field.field.Algebra` | `p3_field::field::Algebra` | stub | 27 |
@@ -3149,6 +3149,9 @@ Every theorem in `Plonky3Lean.Claims`, without the `Plonky3Lean.Claims.` prefix.
 | `P3BabyBear.p3_monty_31.utils.sub.spec` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.poseidon1._.holds` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.poseidon1.const_check_1.holds` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3BabyBear.poseidon2.BabyBearInternalLayerParameters.internal_layer_mat_mul_16.linear` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3BabyBear.poseidon2.BabyBearInternalLayerParameters.internal_layer_mat_mul_24.linear` | `Classical.choice`, `Quot.sound`, `propext` |
+| `P3BabyBear.poseidon2.BabyBearInternalLayerParameters.internal_layer_mat_mul_32.linear` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.poseidon2._.holds` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.poseidon2.const_check_1.holds` | `Classical.choice`, `Quot.sound`, `propext` |
 | `P3BabyBear.poseidon2.const_check_2.holds` | `Classical.choice`, `Quot.sound`, `propext` |
