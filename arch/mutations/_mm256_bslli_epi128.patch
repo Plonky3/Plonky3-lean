@@ -1,0 +1,14 @@
+# Mutation of: _mm256_bslli_epi128
+# Breaks:      the high half is shifted from the low half's lanes, as if the shift crossed the 128-bit boundary.
+#
+--- a/src/x86_64/avx2.rs
++++ b/src/x86_64/avx2.rs
+@@ -520,7 +520,7 @@
+     let mut dst = [0u32; 8];
+     let mut h = 0;
+     while h < 2 {
+-        let v = if count > 15 { 0 } else { lane128(&a.0, h) << (8 * count) };
++        let v = if count > 15 { 0 } else { lane128(&a.0, 0) << (8 * count) };
+         dst[4 * h] = v as u32;
+         dst[4 * h + 1] = (v >> 32) as u32;
+         dst[4 * h + 2] = (v >> 64) as u32;

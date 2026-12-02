@@ -23,3 +23,59 @@ watch = [
   "Cargo.toml",
   "Cargo.lock",
 ]
+
+# KoalaBear's AVX2 parameters, `PACKED_P` and `PACKED_MU`: the
+# `MontyParametersAVX2` impl, and the `PackedMontyParameters` impl that on
+# x86_64 with AVX2 has it as a supertrait. The traits are the monty-31
+# variant's, so `renames` points the generated code's `p3_monty_31.` references
+# there (`p3_monty_31_avx2.`). `koala_bear` is opaque: `KoalaBearParameters`, its
+# derived impls and its `MontyParameters` constants are P3KoalaBear's, by the
+# bindings in variants/x86_64-avx2/extraction/P3KoalaBearAvx2/Assumptions/.
+[[variant]]
+name = "x86_64-avx2"
+target = "x86_64-unknown-linux-gnu"
+target_features = ["avx2"]
+lean_lib = "P3KoalaBearAvx2"
+namespace = "p3_koala_bear_avx2"
+start_from = [
+  "{impl p3_monty_31::x86_64_avx2::packing::MontyParametersAVX2 for p3_koala_bear::koala_bear::KoalaBearParameters}",
+  "{impl p3_monty_31::data_traits::PackedMontyParameters for p3_koala_bear::koala_bear::KoalaBearParameters}",
+]
+opaque = ["p3_koala_bear::koala_bear"]
+renames = { p3_monty_31 = "p3_monty_31_avx2" }
+
+# KoalaBear's NEON parameters, `PACKED_P` and `PACKED_MU`: the
+# `MontyParametersNeon` impl, and the `PackedMontyParameters` impl that on
+# AArch64 has it as a supertrait. As for x86_64-avx2: the traits are the
+# monty-31 variant's (`renames`), and `koala_bear` is opaque, bound to
+# P3KoalaBear by variants/aarch64-neon/extraction/P3KoalaBearNeon/Assumptions/.
+[[variant]]
+name = "aarch64-neon"
+target = "aarch64-unknown-linux-gnu"
+target_features = ["neon"]
+lean_lib = "P3KoalaBearNeon"
+namespace = "p3_koala_bear_neon"
+start_from = [
+  "{impl p3_monty_31::aarch64_neon::packing::MontyParametersNeon for p3_koala_bear::koala_bear::KoalaBearParameters}",
+  "{impl p3_monty_31::data_traits::PackedMontyParameters for p3_koala_bear::koala_bear::KoalaBearParameters}",
+]
+opaque = ["p3_koala_bear::koala_bear"]
+renames = { p3_monty_31 = "p3_monty_31_neon" }
+
+# KoalaBear's AVX-512 parameters, `PACKED_P` and `PACKED_MU`: the
+# `MontyParametersAVX512` impl, and the `PackedMontyParameters` impl that on
+# x86_64 with AVX-512F has it as a supertrait. As for x86_64-avx2: the traits are
+# the monty-31 variant's (`renames`), and `koala_bear` is opaque, bound to
+# P3KoalaBear by variants/x86_64-avx512/extraction/P3KoalaBearAvx512/Assumptions/.
+[[variant]]
+name = "x86_64-avx512"
+target = "x86_64-unknown-linux-gnu"
+target_features = ["avx512f"]
+lean_lib = "P3KoalaBearAvx512"
+namespace = "p3_koala_bear_avx512"
+start_from = [
+  "{impl p3_monty_31::x86_64_avx512::packing::MontyParametersAVX512 for p3_koala_bear::koala_bear::KoalaBearParameters}",
+  "{impl p3_monty_31::data_traits::PackedMontyParameters for p3_koala_bear::koala_bear::KoalaBearParameters}",
+]
+opaque = ["p3_koala_bear::koala_bear"]
+renames = { p3_monty_31 = "p3_monty_31_avx512" }

@@ -18,6 +18,9 @@ public import Plonky3Lean.Claims.BinaryDft
 public import Plonky3Lean.Claims.BinaryPcs
 public import Plonky3Lean.Claims.Goldilocks
 public import Plonky3Lean.Claims.KoalaBear
+public import Plonky3Lean.Claims.KoalaBear.Avx2
+public import Plonky3Lean.Claims.KoalaBear.Avx512
+public import Plonky3Lean.Claims.KoalaBear.Neon
 public import Plonky3Lean.Claims.Lookup
 public import Plonky3Lean.Claims.Matrix
 public import Plonky3Lean.Claims.Mersenne31

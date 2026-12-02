@@ -7891,3 +7891,219 @@ axioms = ["Classical.choice", "Quot.sound", "propext"]
 [[claim]]
 name   = "Plonky3Lean.Claims.P3BabyBear.x86_64_avx2.dot_product_8.toField"
 axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.KoalaBearParameters.MontyParameters.toPortable"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.KoalaBearParameters.valid"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.add.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.add.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.add.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.mul.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.mul.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.mul.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.neg.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.neg.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.neg.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.sub.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.sub.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.PackedKoalaBearNeon.sub.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.halve_neon.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.aarch64_neon.halve_neon.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.KoalaBearParameters.MontyParameters.toPortable"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.KoalaBearParameters.valid"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.add.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.add.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.add.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.mul.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.mul.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.mul.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.neg.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.neg.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.neg.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.sub.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.sub.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.PackedKoalaBearAVX2.sub.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.dot_product_2.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.dot_product_4.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.dot_product_5.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.dot_product_6.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.dot_product_7.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.dot_product_8.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.halve_avx2.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx2.halve_avx2.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.KoalaBearParameters.MontyParameters.toPortable"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.KoalaBearParameters.valid"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.add.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.add.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.add.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.mul.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.mul.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.mul.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.neg.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.neg.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.neg.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.sub.from_vector_arg"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.sub.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.PackedKoalaBearAVX512.sub.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.halve_avx512.lanewise"
+axioms = ["Classical.choice", "Quot.sound", "propext"]
+
+[[claim]]
+name   = "Plonky3Lean.Claims.P3KoalaBear.x86_64_avx512.halve_avx512.toField"
+axioms = ["Classical.choice", "Quot.sound", "propext"]

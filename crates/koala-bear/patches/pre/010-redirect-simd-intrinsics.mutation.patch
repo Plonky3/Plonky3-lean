@@ -1,0 +1,15 @@
+# Mutation of: 010-redirect-simd-intrinsics
+# Breaks:      a normal build imports the models, which it does not depend on.
+#
+--- a/koala-bear/src/x86_64_avx2/packing.rs
++++ b/koala-bear/src/x86_64_avx2/packing.rs
+@@ -1,7 +1,7 @@
+ // PATCHED: under hax's Lean backend, the lane-array models of the intrinsics.
+-#[cfg(not(hax_backend_lean))]
+-use core::arch::x86_64::__m256i;
+ #[cfg(hax_backend_lean)]
++use core::arch::x86_64::__m256i;
++#[cfg(not(hax_backend_lean))]
+ use p3_arch_shims::x86_64::__m256i;
+ use core::mem::transmute;
+ 

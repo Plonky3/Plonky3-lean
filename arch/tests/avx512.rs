@@ -272,6 +272,7 @@ binary512!(mul_epi32, _mm512_mul_epi32);
 binary512!(and_si512, _mm512_and_si512);
 binary512!(madd_epi16, _mm512_madd_epi16);
 binary512!(maddubs_epi16, _mm512_maddubs_epi16);
+binary512!(mullo_epi32, _mm512_mullo_epi32);
 
 /// A comparison into a 16-bit mask against its intrinsic, on every case.
 macro_rules! compare512 {
