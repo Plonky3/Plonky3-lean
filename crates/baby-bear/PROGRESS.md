@@ -14,7 +14,9 @@
 | Extension **arithmetic** (mul, square, inverse, Frobenius) | ❌ | blocked: p3-field (aeneas issue 9) |
 | Exponentiation chain `exp_1725656503` | ❌ opaque | blocked: p3-field |
 | `sqrt`, `batch_inverse` | ❌ | p3-field, plus `BigUint` and rayon |
-| Poseidon1/2, MDS | ❌ (constants and length assertions only) | iterators; needs a permutation spec |
+| Poseidon2 internal matrix: `internal_layer_mat_mul` at widths 16, 24, 32 | ✅ claimed: entries `1..` of `(J + Diag(V)) · s`, for any ring dictionary that computes in a field | extracted code, as written; spec in `Plonky3Lean/Spec/Poseidon2.lean` (from the Poseidon2 paper; `V` from the code's comments) |
+| Poseidon2 permutation: external layer, rounds, S-box, `permute_mut` | ❌ (constants and length assertions only) | blocked by the extractor (issue 32): the layers need `MontyField31`'s trait dictionary (issue 9), the S-box is p3-field's, `Poseidon2::new` is assumed. A spec of the permutation is written; nothing is proved against it |
+| Poseidon1, MDS | ❌ (constants and length assertions only) | iterators; needs a spec |
 
 # SIMD backends
 

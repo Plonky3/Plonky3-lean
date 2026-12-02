@@ -91,7 +91,8 @@ keeps its number and says so.
     Pre-patch `matrix/020` hides the row methods from p3-matrix's own run, behind a cfg only that run sets.
 11. **A scoped extraction of p3-poseidon1 fails** with an aeneas internal error
     in `core::iter`, and one of p3-poseidon2 fails on the body of
-    `Poseidon2::new`. Both crates are stubs.
+    `Poseidon2::new`. Both crates are stubs. For what else stops the Poseidon2
+    permutation, see 32.
 12. **aeneas does not support dereferencing a raw pointer** ("Aeneas does not
     yet support dereferencing raw pointers"). p3-binary-field's `Poly192::limbs`
     reborrows `[Poly64; 3]` as `&[u64; 3]` through one; pre-patch
@@ -243,6 +244,42 @@ keeps its number and says so.
     A vector of row slices, built one matrix at a time, is how a verifier would hand rows of several matrices to one hash.
 
     Pre-patch `merkle-tree/010` hands them over through a small iterator over a range of positions instead.
+
+32. **The scalar Poseidon2 permutation of a monty-31 field does not extract.**
+
+    Three things stop it, and only the last is about iterators.
+
+    The layers need `MontyField31`'s trait dictionary (9).
+
+    `InternalLayer::permute_state` and `ExternalLayer::permute_state_initial` are implemented for `MontyField31<FP>`, but they call code generic over `R: PrimeCharacteristicRing` at `R = MontyField31<FP>`: `P2P::internal_layer_mat_mul`, and p3-poseidon2's `external_initial_permute_state` and `mds_light_permutation`.
+
+    aeneas stops with "Detected groups of mixed mutually recursive definitions", on the `PrimeCharacteristicRing`, `Field` and `PrimeField` impls of `MontyField31<FP>` and its `Div` and `DivAssign`, then "Mixed declaration groups … are not supported yet".
+
+    A minimal reproduction, on the tree with the pre-patches applied: add this to `monty-31/src/hax_roots.rs` and run p3-monty-31 with `--start-from p3_monty_31::hax_roots::poseidon2_internal`.
+
+    ```rust
+    pub fn poseidon2_internal<FP, const WIDTH: usize, P2P, const D: u64>(
+        l: &crate::Poseidon2InternalLayerMonty31<FP, WIDTH, P2P>,
+        state: &mut [MontyField31<FP>; WIDTH],
+    ) where
+        FP: FieldParameters + crate::RelativelyPrimePower<D>,
+        P2P: crate::InternalLayerParameters<FP, WIDTH>,
+    {
+        p3_poseidon2::InternalLayer::<MontyField31<FP>, WIDTH, D>::permute_state(l, state)
+    }
+    ```
+
+    The same wrapper around `ExternalLayer::permute_state_initial` of `Poseidon2ExternalLayerMonty31` fails the same way.
+
+    The S-box is a provided method of p3-field: `InjectiveMonomial::injective_exp_n`, which calls `exp_const_u64`. p3-field is a stub, so that body is not in the model.
+
+    `Poseidon2::new` does not extract (11) and is assumed, so the model does not say what `default_babybear_poseidon2_16()` holds.
+
+    The generic external layer does translate on its own: a run of p3-poseidon2 rooted at `p3_poseidon2::external::mds_light_permutation` produces a body for it and for `apply_mat4`. That body walks the state with `as_chunks_mut`, a mutable slice iterator, `array::from_fn`, `enumerate` and `for_each`; CoreModels has no `Slice::as_chunks_mut` and no `IntoIterator` for `&mut [T]`, so it does not build as it comes out.
+
+    What is extracted is `internal_layer_mat_mul` of p3-baby-bear and p3-koala-bear, which is generic over `R` and uses no iterator. BabyBear's, at widths 16, 24 and 32, is claimed against a hypothesis on the dictionary (`Plonky3Lean/Claims/BabyBear/Poseidon2.lean`).
+
+    There is no pre-patch for the rest. One would have to give every function on the path a copy for `MontyField31`, and the model a dictionary written by hand: a transcription of the permutation, with a test in place of the extractor.
 
 60. **aeneas gives a closure that captures `&mut self` a back function that CoreModels cannot take.**
 
